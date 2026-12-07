@@ -68,18 +68,18 @@
     const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(o => `<button data-v="${esc(o)}" class="${cur === o ? "on" : ""}">${esc(o)}</button>`).join("")}</div>`;
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>${g ? "IP 편집" : "새 IP"}</h2><button class="btn" data-close>닫기</button></div>
       <p class="sub">${g ? "이름을 바꾸면 이 IP의 세트도 모두 새 이름으로 바뀌어요." : "네 가지를 모두 고르면 Create 버튼이 켜져요."}</p>
-      <div class="form" style="grid-template-columns:1fr">
+      <div class="form ipform">
         ${g ? `<div class="f"><label>IP 이름<i>*</i></label><input class="in" id="ipName" value="${esc(d.name)}" placeholder="예: 가비지타임"></div>`
         : `<div class="f"><label>Webtoon Title<i>*</i></label><select class="in" id="ipTitle"><option value="">선택</option>${TITLES.map(([n, id]) => { const used = !!A.q.ipRec(n); return `<option value="${id}" ${used ? "disabled" : ""}>${esc(n)} (${id})${used ? " — 이미 있음" : ""}</option>`; }).join("")}</select></div>`}
         <div class="f"${g && !d.titleId ? " hidden" : ""}><label>Character List</label><div class="clist" id="ipChars"></div><span class="hint">캐릭터를 추가하려면 Projects에서 Add Character를 해야 해요.</span></div>
-        <div class="f"><label>Target${g ? "" : "<i>*</i>"}</label>${seg("ipTarget", TARGETS, d.target)}</div>
-        <div class="f"><label>Genre${g ? "" : "<i>*</i>"}</label><select class="in" id="ipGenre"><option value="">선택</option>${GENRES.map(x => `<option ${d.genre === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
-        <div class="f"><label>Age${g ? "" : "<i>*</i>"}</label>${seg("ipAge", AGES, d.age)}</div>
-        <div class="f"><label>IP 설명</label><textarea class="in" id="ipDesc" rows="3" placeholder="IP를 설명하는 프롬프트를 간단히 작성해주세요.">${esc(d.desc)}</textarea></div>
-        <div class="f"><label>썸네일 <span class="hint" style="font-weight:400">선택</span></label><div class="drop" id="ipDrop"><span class="msg">이미지를 끌어다 놓거나 <button class="btn" data-pick>파일 선택</button> · 이 칸을 누른 뒤 Ctrl+V로 붙여넣기</span><div class="thumbs" id="ipThumb"></div></div><span class="hint">비워 두면 이 IP 세트의 첫 결과 이미지를 썸네일로 써요.</span></div>
+        <div class="f c2"><label>Target${g ? "" : "<i>*</i>"}</label>${seg("ipTarget", TARGETS, d.target)}</div>
+        <div class="f c2"><label>Genre${g ? "" : "<i>*</i>"}</label><select class="in" id="ipGenre"><option value="">선택</option>${GENRES.map(x => `<option ${d.genre === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+        <div class="f c2"><label>Age${g ? "" : "<i>*</i>"}</label>${seg("ipAge", AGES, d.age)}</div>
+        <div class="f c3"><label>IP 설명</label><textarea class="in" id="ipDesc" rows="3" placeholder="IP를 설명하는 프롬프트를 간단히 작성해주세요.">${esc(d.desc)}</textarea></div>
+        <div class="f c3"><label>썸네일 <span class="hint" style="font-weight:400">선택</span></label><div class="drop" id="ipDrop"><span class="msg">끌어다 놓기 · <button class="btn sm" data-pick>파일 선택</button> · Ctrl+V</span><div class="thumbs" id="ipThumb"></div></div><span class="hint">비워 두면 세트의 첫 결과 이미지를 써요.</span></div>
         <div class="f"><div class="row"><button class="btn pri" id="ipSave">${g ? "저장" : "Create"}</button>${g ? `<button class="btn danger" id="ipDel">IP 삭제</button>` : ""}<span class="saved" id="ipStat"></span></div></div>
       </div>`);
-    ov.firstElementChild.style.maxWidth = "560px";
+    ov.firstElementChild.style.maxWidth = "840px";
     const saveBtn = A.$("#ipSave", ov);
     /* Character List: 고른 작품에 Projects에서 등록된 캐릭터. 맨 아래 +는 Projects의 Add Character 창으로 간다 */
     const drawChars = () => {
