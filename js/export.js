@@ -10,7 +10,8 @@
     const ids = new Set(sets.map(s => s.id));
     const out = { format: FORMAT, exportedAt: new Date().toISOString(), submitter: A.S.me, sets, templates: Object.values(A.S.templates) };
     SET_STORES.forEach(st => out[st] = A.db.list(st, x => ids.has(x.setId)));
-    const blobIds = new Set([...out.images.map(i => i.blobId), ...sets.flatMap(s => s.refs || [])].filter(Boolean));
+    out.ips = Object.values(A.S.ips).filter(r => sets.some(s => A.q.ipKey(s) === r.name));
+    const blobIds = new Set([...out.images.map(i => i.blobId), ...sets.flatMap(s => s.refs || []), ...out.ips.map(r => r.thumb)].filter(Boolean));
     out.blobs = [...blobIds].map(id => A.S.blobs[id]).filter(Boolean);
     const json = JSON.stringify(out);
     A.download(`IRS이미지QA_${A.S.me.replace(/[\\/:*?"<>|\s]+/g, "_")}_${A.stamp()}_${sets.length}세트.json`, json, "application/json");
@@ -25,6 +26,7 @@
         if (j.format !== FORMAT) throw new Error(j.format === "irs-image-qa/v1" ? "예전 로컬 작업 도구(v1) 파일이에요 — 이 프로토타입은 v2만 읽어요" : "이 도구에서 내보낸 JSON이 아니에요");
         for (const t of j.templates || []) if (!A.S.templates[t.id]) await A.db.put("templates", t);
         await A.db.putMany("blobs", (j.blobs || []).filter(b => !A.S.blobs[b.id]));
+        for (const r of j.ips || []) if (!A.S.ips[r.id] && !A.q.ipRec(r.name)) await A.db.put("ips", r);
         for (const s of j.sets) {
           if (A.S.sets[s.id]) { skip++; continue; }
           await A.db.put("sets", s);

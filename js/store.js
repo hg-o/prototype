@@ -1,7 +1,7 @@
 /* 저장소 — IndexedDB, 실패하면 메모리 (참고 HTML의 openDB/tx/put/del/all 패턴)
    실제 서버에서는 이 파일이 Backend API 호출로 바뀐다. */
 (function (A) {
-  const STORES = ["sets", "prompts", "rounds", "images", "scores", "issues", "reports", "fixes", "templates", "blobs", "meta"];
+  const STORES = ["sets", "prompts", "rounds", "images", "scores", "issues", "reports", "fixes", "templates", "blobs", "meta", "ips"];
   const S = A.S = { me: "", persist: true };
   STORES.forEach(s => S[s] = {});          // id → 객체 (메모리 캐시)
   let db = null;
@@ -9,9 +9,9 @@
   function openDB() {
     return new Promise(res => {
       try {
-        const r = indexedDB.open("irs-image-qa-proto", 1);
+        const r = indexedDB.open("irs-image-qa-proto", 2);   // v2: ips(IP 썸네일) 추가
         r.onupgradeneeded = () => { const d = r.result; STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: "id" }); }); };
-        r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
       } catch (e) { res(null); }
     });
   }
@@ -54,5 +54,19 @@
     score: imageId => S.scores[imageId],
     issues: (fn = () => true) => A.db.list("issues", fn).sort((a, b) => b.createdAt - a.createdAt),
     template: id => S.templates[id],
+    /* IP = 세트의 상위 단위. 세트의 ip 이름으로 묶고, ips 저장소에는 썸네일·빈 IP만 둔다 */
+    ipKey: set => (set.ip || "").trim(),
+    ipRec: name => Object.values(S.ips).find(r => r.name === name),
+    ips: () => {
+      const m = new Map();
+      const g = n => m.get(n) || m.set(n, { name: n, rec: null, sets: [], at: 0 }).get(n);
+      Object.values(S.ips).forEach(r => { const x = g(r.name); x.rec = r; x.at = r.createdAt || 0; });
+      A.q.sets().forEach(s => { const x = g(A.q.ipKey(s)); x.sets.push(s); x.at = Math.max(x.at, s.createdAt || 0); });
+      return [...m.values()].sort((a, b) => !a.name - !b.name || b.at - a.at);   // IP 미지정은 맨 뒤
+    },
+    ip: name => A.q.ips().find(x => x.name === name),
   };
+  A.ipLabel = name => name || "IP 미지정";
+  A.ipPath = name => "/sets/ip/" + encodeURIComponent(name || "~");
+  A.ipFromPath = part => !part || part === "~" ? "" : part;
 })(window.App);

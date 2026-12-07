@@ -1,5 +1,5 @@
 /* 라우터·공통 레이아웃 — 해시 라우팅
-   #/sets · #/sets/new · #/sets/:id/(prompts|generate|review|analysis|report)[/:sub] · #/wiki · #/settings/(rubric|wiki|fix|preset) */
+   #/sets(QA Home) · #/sets/ip/:name · #/sets/new · #/sets/:id/(prompts|generate|review|analysis|report)[/:sub] · #/wiki · #/settings/(rubric|wiki|fix|preset) */
 (function (A) {
   A.views = A.views || {};
   A.cleanup = [];
@@ -34,16 +34,21 @@
     const d = A.$("[data-del-set]"); if (d) d.onclick = async () => {
       if (!confirm("이 세트와 문항·이미지·점수·이슈·보고서를 모두 지울까요? 되돌릴 수 없어요.")) return;
       for (const st of ["prompts", "rounds", "images", "scores", "issues", "reports", "fixes"]) await A.db.delWhere(st, x => x.setId === set.id);
-      await A.db.del("sets", set.id); A.toast("삭제됨"); A.go("/sets");
+      await A.db.del("sets", set.id); A.toast("삭제됨"); A.go(A.ipPath(A.q.ipKey(set)));
     };
   };
 
   function crumb(parts, set) {
-    const c = ["Image QA"];
-    if (parts[0] === "sets") { c.push("QA 세트"); if (parts[1] === "new") c.push("새 세트"); else if (set) { c.push(A.setTitle(set)); const s = STEPS.find(x => x[0] === parts[2]); if (s) c.push(s[1]); } }
-    else if (parts[0] === "wiki") c.push("위키 이슈");
-    else if (parts[0] === "settings") c.push("설정");
-    A.$("#crumb").innerHTML = c.map((x, i) => i === c.length - 1 ? `<b>${A.esc(x)}</b>` : A.esc(x)).join(" <span>›</span> ");
+    const c = [["Image QA"]];   // [이름, 이동 경로]
+    if (parts[0] === "sets") {
+      c.push(["QA Home", "/sets"]);
+      if (parts[1] === "new") c.push(["새 세트"]);
+      else if (parts[1] === "ip") c.push([A.ipLabel(A.ipFromPath(parts[2]))]);
+      else if (set) { const ip = A.q.ipKey(set); c.push([A.ipLabel(ip), A.ipPath(ip)], [A.setTitle(set)]); const s = STEPS.find(x => x[0] === parts[2]); if (s) c.push([s[1]]); }
+    }
+    else if (parts[0] === "wiki") c.push(["위키 이슈"]);
+    else if (parts[0] === "settings") c.push(["설정"]);
+    A.$("#crumb").innerHTML = c.map(([x, p], i) => i === c.length - 1 ? `<b>${A.esc(x)}</b>` : p ? `<a href="#${p}">${A.esc(x)}</a>` : A.esc(x)).join(" <span>›</span> ");
   }
 
   A.render = () => {
@@ -56,11 +61,12 @@
     A.$("#cntSets").textContent = `(${Object.keys(A.S.sets).length})`;
     const ni = Object.keys(A.S.issues).length; A.$("#cntIssues").textContent = ni ? `(${ni})` : "";
     let set = null;
-    if (nav === "sets" && parts[1] && parts[1] !== "new") { set = A.S.sets[parts[1]]; if (!set) { A.go("/sets"); return; } }
+    if (nav === "sets" && parts[1] && parts[1] !== "new" && parts[1] !== "ip") { set = A.S.sets[parts[1]]; if (!set) { A.go("/sets"); return; } }
     crumb(parts, set);
     window.scrollTo(0, 0);
     try {
-      if (nav === "sets" && !parts[1]) A.views.sets.list();
+      if (nav === "sets" && !parts[1]) A.views.sets.home();
+      else if (nav === "sets" && parts[1] === "ip") A.views.sets.ip(A.ipFromPath(parts[2]));
       else if (nav === "sets" && parts[1] === "new") A.views.sets.create();
       else if (set) { const step = parts[2] || "prompts"; (A.views[step] || A.views.prompts).render(set, parts.slice(3)); }
       else if (nav === "wiki") A.views.wiki.render();
