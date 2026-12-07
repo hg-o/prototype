@@ -11,7 +11,9 @@
   const ROUND_STATUS = { ready: "준비", generating: "생성 중", generated: "생성 완료", reviewing: "채점 중", analyzed: "분석", reported: "보고서 확정", fix: "수정 요청", closed: "종료" };
   A.ROUND_STATUS = ROUND_STATUS;
 
-  A.setTitle = set => `${set.ip || "IP 미기재"} · ${(set.characters || []).slice(0, 3).join(", ") || "캐릭터 미기재"}${set.characters?.length > 3 ? ` 외 ${set.characters.length - 3}` : ""}`;
+  /* 세트 이름: setCast는 캐릭터만(IP 화면의 세트 카드), setTitle은 IP까지 */
+  A.setCast = set => `${(set.characters || []).slice(0, 3).join(", ") || "캐릭터 미기재"}${set.characters?.length > 3 ? ` 외 ${set.characters.length - 3}` : ""}`;
+  A.setTitle = set => `${set.ip || "IP 미기재"} · ${A.setCast(set)}`;
 
   /* 세트 상세 공통 헤더: 제목 + 회차 전환 + 단계 탭 */
   A.setHead = (set, tab) => {

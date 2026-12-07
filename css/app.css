@@ -365,3 +365,7 @@ tr.more{display:none}tr.more.show{display:table-row}
 .chip.pick{cursor:pointer;font-size:13px;padding:5px 12px;border-radius:16px}
 .chip.pick:hover{border-color:var(--accent)}
 .chip.pick.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.pick.add{border-style:dashed;font-size:16px;line-height:1.2;padding:4px 12px;color:var(--muted)}
+/* QA Home IP 카드의 편집 아이콘 */
+.ipedit{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:15px;cursor:pointer}
+.ipedit:hover{background:var(--accent);color:var(--accent-ink)}
