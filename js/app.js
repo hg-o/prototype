@@ -1,5 +1,5 @@
 /* 라우터·공통 레이아웃 — 해시 라우팅
-   #/sets(QA Home) · #/sets/ip/:name · #/sets/new · #/sets/:id/(prompts|generate|review|analysis|report)[/:sub] · #/wiki · #/settings/(rubric|wiki|fix|preset) */
+   #/sets(QA Home) · #/sets/ip/:name · #/sets/new · #/sets/:id/(prompts|generate|review|analysis|report)[/:sub] · #/projects · #/wiki · #/settings/(rubric|wiki|fix|preset) */
 (function (A) {
   A.views = A.views || {};
   A.cleanup = [];
@@ -46,6 +46,7 @@
       else if (parts[1] === "ip") c.push([A.ipLabel(A.ipFromPath(parts[2]))]);
       else if (set) { const ip = A.q.ipKey(set); c.push([A.ipLabel(ip), A.ipPath(ip)], [A.setTitle(set)]); const s = STEPS.find(x => x[0] === parts[2]); if (s) c.push([s[1]]); }
     }
+    else if (parts[0] === "projects") { c.length = 0; c.push(["Projects"]); }
     else if (parts[0] === "wiki") c.push(["위키 이슈"]);
     else if (parts[0] === "settings") c.push(["설정"]);
     A.$("#crumb").innerHTML = c.map(([x, p], i) => i === c.length - 1 ? `<b>${A.esc(x)}</b>` : p ? `<a href="#${p}">${A.esc(x)}</a>` : A.esc(x)).join(" <span>›</span> ");
@@ -69,6 +70,7 @@
       else if (nav === "sets" && parts[1] === "ip") A.views.sets.ip(A.ipFromPath(parts[2]));
       else if (nav === "sets" && parts[1] === "new") A.views.sets.create();
       else if (set) { const step = parts[2] || "prompts"; (A.views[step] || A.views.prompts).render(set, parts.slice(3)); }
+      else if (nav === "projects") A.views.projects.render();
       else if (nav === "wiki") A.views.wiki.render();
       else if (nav === "settings") A.views.settings.render(parts[1] || "rubric");
       else A.go("/sets");
