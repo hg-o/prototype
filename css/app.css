@@ -369,3 +369,7 @@ tr.more{display:none}tr.more.show{display:table-row}
 /* QA Home IP 카드의 편집 아이콘 */
 .ipedit{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:15px;cursor:pointer}
 .ipedit:hover{background:var(--accent);color:var(--accent-ink)}
+/* 카드 위 아이콘 버튼 묶음 (편집·삭제) */
+.cacts{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.cacts .ipedit{position:static}
+.ipedit.del:hover{background:var(--warn);color:#fff}

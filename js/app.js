@@ -30,13 +30,17 @@
       <button class="btn" data-del-set>세트 삭제</button></div>
       <div class="tabs">${STEPS.map(([k, n]) => `<button class="tab${k === tab ? " on" : ""}" data-step="${k}">${n}${badge[k] !== "" && badge[k] != null ? ` <span class="tb-badge">${badge[k]}</span>` : ""}</button>`).join("")}</div>`;
   };
+  /* 세트와 그 문항·이미지·점수·이슈·보고서를 모두 지운다 */
+  A.deleteSet = async set => {
+    for (const st of ["prompts", "rounds", "images", "scores", "issues", "reports", "fixes"]) await A.db.delWhere(st, x => x.setId === set.id);
+    await A.db.del("sets", set.id);
+  };
   A.bindSetHead = (set) => {
     A.$$("[data-step]").forEach(b => b.onclick = () => A.go(`/sets/${set.id}/${b.dataset.step}`));
     A.$$("#roundSeg button").forEach(b => b.onclick = async () => { set.currentRoundId = b.dataset.r; await A.db.put("sets", set); A.render(); });
     const d = A.$("[data-del-set]"); if (d) d.onclick = async () => {
       if (!confirm("이 세트와 문항·이미지·점수·이슈·보고서를 모두 지울까요? 되돌릴 수 없어요.")) return;
-      for (const st of ["prompts", "rounds", "images", "scores", "issues", "reports", "fixes"]) await A.db.delWhere(st, x => x.setId === set.id);
-      await A.db.del("sets", set.id); A.toast("삭제됨"); A.go(A.ipPath(A.q.ipKey(set)));
+      await A.deleteSet(set); A.toast("삭제됨"); A.go(A.ipPath(A.q.ipKey(set)));
     };
   };
 

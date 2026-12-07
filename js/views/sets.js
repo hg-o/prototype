@@ -19,13 +19,26 @@
     const src = g.rec?.thumb && A.S.blobs[g.rec.thumb] ? A.img.src(g.rec.thumb) : auto ? A.img.of(auto) : "";
     return { total, scored, src };
   }
+  /* 카드 위의 둥근 아이콘 버튼: 카드로 들어가지 않고 fn만 실행 */
+  const cardAct = (sel, fn) => A.$$(sel).forEach(b => {
+    const run = e => { e.preventDefault(); e.stopPropagation(); fn(b); };
+    b.onclick = run; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") run(e); };
+  });
+  /* IP 삭제: 그 IP의 세트와 세트 안의 작업 내용까지 함께 지운다 */
+  async function deleteIp(g) {
+    const n = g.sets.length;
+    if (!confirm(n ? `'${A.ipLabel(g.name)}' IP와 세트 ${n}개(문항·이미지·점수·이슈·보고서 포함)를 모두 지울까요? 되돌릴 수 없어요.` : `'${A.ipLabel(g.name)}' IP를 지울까요?`)) return false;
+    for (const s of g.sets) await A.deleteSet(s);
+    if (g.rec) await A.db.del("ips", g.rec.id);
+    A.toast("IP를 삭제했어요"); return true;
+  }
   function home() {
     const ips = A.q.ips();
     A.V().innerHTML = `<h1>QA Home</h1><p class="sub">IP를 고르면 그 IP의 QA 세트가 나와요. 세트에 적힌 IP 이름이 같으면 한 IP로 묶여요.</p>
     <div class="bar"><button class="btn pri" id="newIp">+ 새 IP</button><button class="btn" id="sample">샘플 세트 불러오기</button></div>
     ${ips.length ? `<div class="grid">${ips.map((g, i) => {
       const c = ipStats(g); const prog = c.total ? c.scored / c.total : 0;
-      return `<button class="card ipc" data-i="${i}"><div class="im">${c.src ? `<img src="${c.src}" alt="">` : `<div class="noimg">썸네일 없음</div>`}<span class="badge">세트 ${g.sets.length}</span><span class="ipedit" role="button" tabindex="0" data-edit="${i}" title="IP 편집" aria-label="IP 편집"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span></div>
+      return `<button class="card ipc" data-i="${i}"><div class="im">${c.src ? `<img src="${c.src}" alt="">` : `<div class="noimg">썸네일 없음</div>`}<span class="badge">세트 ${g.sets.length}</span><span class="cacts"><span class="ipedit" role="button" tabindex="0" data-edit="${i}" title="IP 편집" aria-label="IP 편집"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span><span class="ipedit del" role="button" tabindex="0" data-del-ip="${i}" title="IP 삭제" aria-label="IP 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
         <div class="meta"><span class="nm">${esc(A.ipLabel(g.name))}</span>
         ${ipChips(g.rec) ? `<span class="row">${ipChips(g.rec)}</span>` : ""}
         ${ipChars(g).length ? `<span class="row names">${nameChips(ipChars(g), 8)}</span>` : ""}
@@ -35,10 +48,8 @@
         : `<div class="empty"><b>아직 IP가 없어요</b>새 IP를 만들거나, 샘플 세트를 불러와 바로 둘러볼 수 있어요.</div>`}`;
     A.$$(".card").forEach(c => c.onclick = () => A.go(A.ipPath(ips[+c.dataset.i].name)));
     /* 썸네일의 연필: 카드로 들어가지 않고 여기서 바로 IP 편집. 저장하면 QA Home에 그대로 있는다 */
-    A.$$("[data-edit]").forEach(b => {
-      const open = e => { e.preventDefault(); e.stopPropagation(); ipModal(ips[+b.dataset.edit], "/sets"); };
-      b.onclick = open; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(e); };
-    });
+    cardAct("[data-edit]", b => ipModal(ips[+b.dataset.edit], "/sets"));
+    cardAct("[data-del-ip]", async b => { if (await deleteIp(ips[+b.dataset.delIp])) home(); });
     A.$("#newIp").onclick = () => ipModal(null);
     A.$("#sample").onclick = sampleModal;
   }
@@ -65,8 +76,7 @@
         <div class="f"><label>Genre${g ? "" : "<i>*</i>"}</label><select class="in" id="ipGenre"><option value="">선택</option>${GENRES.map(x => `<option ${d.genre === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
         <div class="f"><label>Age${g ? "" : "<i>*</i>"}</label>${seg("ipAge", AGES, d.age)}</div>
         <div class="f"><label>썸네일 <span class="hint" style="font-weight:400">선택</span></label><div class="drop" id="ipDrop"><span class="msg">이미지를 끌어다 놓거나 <button class="btn" data-pick>파일 선택</button> · 이 칸을 누른 뒤 Ctrl+V로 붙여넣기</span><div class="thumbs" id="ipThumb"></div></div><span class="hint">비워 두면 이 IP 세트의 첫 결과 이미지를 썸네일로 써요.</span></div>
-        <div class="f"><div class="row"><button class="btn pri" id="ipSave">${g ? "저장" : "Create"}</button>${r ? `<button class="btn" id="ipDel" ${g.sets.length ? "disabled" : ""}>IP 삭제</button>` : ""}<span class="saved" id="ipStat"></span></div>
-          ${r && g.sets.length ? `<span class="hint">세트가 남아 있는 IP는 지울 수 없어요. 세트를 먼저 지워 주세요.</span>` : ""}</div>
+        <div class="f"><div class="row"><button class="btn pri" id="ipSave">${g ? "저장" : "Create"}</button>${g ? `<button class="btn danger" id="ipDel">IP 삭제</button>` : ""}<span class="saved" id="ipStat"></span></div></div>
       </div>`);
     ov.firstElementChild.style.maxWidth = "560px";
     const saveBtn = A.$("#ipSave", ov);
@@ -110,7 +120,7 @@
       ov.remove(); A.toast(g ? "IP를 저장했어요" : "IP를 만들었어요"); A.go(after || A.ipPath(n));
     };
     saveBtn.onclick = save; if (name) name.onkeydown = e => { if (e.key === "Enter") save(); };
-    const del = A.$("#ipDel", ov); if (del) del.onclick = async () => { if (!confirm(`'${g.name}' IP를 지울까요?`)) return; await A.db.del("ips", r.id); ov.remove(); A.toast("삭제됨"); A.go("/sets"); };
+    const del = A.$("#ipDel", ov); if (del) del.onclick = async () => { if (!await deleteIp(g)) return; ov.remove(); A.go("/sets"); };
   }
 
   /* ---------- IP별 세트 목록 ---------- */
@@ -123,7 +133,7 @@
       <div class="seg" id="flt">${[["all", "전체"], ["prep", "준비"], ["gen", "생성 중"], ["review", "채점 중"], ["done", "완료"]].map(([k, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
     ${shown.length ? `<div class="grid">${shown.map(s => {
       const c = cardStats(s); const st = c.r?.status || "ready"; const prog = c.imgs.length ? c.scored / c.imgs.length : 0;
-      return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span></div>
+      return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span><span class="cacts"><span class="ipedit del" role="button" tabindex="0" data-del-set="${s.id}" title="세트 삭제" aria-label="세트 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
         <div class="meta"><span class="nm">${esc(A.setCast(s))}</span>
         <span class="row">${s.evalType ? `<span class="chip g">${esc(s.evalType)}</span>` : ""}${s.code ? `<span class="chip">${esc(s.code)}</span>` : ""}<span class="chip">${esc(A.S.templates[s.templateId]?.name || "–")}</span>${c.r?.no > 1 ? `<span class="chip g">${c.r.no}차</span>` : ""}</span>
         <span class="when"><span>문항 ${c.prompts} × ${s.repeat || 1}</span><span>채점 ${c.scored}/${c.imgs.length}</span></span>
@@ -133,6 +143,10 @@
         : `<div class="empty"><b>${sets.length ? "이 상태의 세트가 없어요" : "이 IP에는 아직 세트가 없어요"}</b>새 세트를 만들어 시작해 보세요.</div>`}`;
     A.$$(".card").forEach(c => c.onclick = () => A.go(`/sets/${c.dataset.id}/${defaultStep(A.S.sets[c.dataset.id])}`));
     A.$$("#flt button").forEach(b => b.onclick = () => { filter = b.dataset.f; ip(name); });
+    cardAct("[data-del-set]", async b => {
+      if (!confirm("이 세트와 문항·이미지·점수·이슈·보고서를 모두 지울까요? 되돌릴 수 없어요.")) return;
+      await A.deleteSet(A.S.sets[b.dataset.delSet]); A.toast("세트를 삭제했어요"); ip(name);
+    });
     A.$("#back").onclick = () => A.go("/sets");
     A.$("#new").onclick = () => { draft = newDraft(name); A.go("/sets/new"); };
     A.$("#editIp").onclick = () => ipModal(g);
