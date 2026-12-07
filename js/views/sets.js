@@ -120,7 +120,7 @@
       const c = cardStats(s); const st = c.r?.status || "ready"; const prog = c.imgs.length ? c.scored / c.imgs.length : 0;
       return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span></div>
         <div class="meta"><span class="nm">${esc(A.setTitle(s))}</span>
-        <span class="row">${s.code ? `<span class="chip">${esc(s.code)}</span>` : ""}<span class="chip">${esc(A.S.templates[s.templateId]?.name || "–")}</span>${c.r?.no > 1 ? `<span class="chip g">${c.r.no}차</span>` : ""}</span>
+        <span class="row">${s.evalType ? `<span class="chip g">${esc(s.evalType)}</span>` : ""}${s.code ? `<span class="chip">${esc(s.code)}</span>` : ""}<span class="chip">${esc(A.S.templates[s.templateId]?.name || "–")}</span>${c.r?.no > 1 ? `<span class="chip g">${c.r.no}차</span>` : ""}</span>
         <span class="when"><span>문항 ${c.prompts} × ${s.repeat || 1}</span><span>채점 ${c.scored}/${c.imgs.length}</span></span>
         <div class="prog"><span style="width:${Math.round(prog * 100)}%"></span></div>
         <span class="when"><span>화풍 정제 평균</span><b style="color:var(--text)">${A.round1(c.style)}</b></span></div></button>`;
@@ -158,40 +158,38 @@
 
   /* ---------- S2 새 세트 ---------- */
   let draft = null;
-  const newDraft = (ip = "") => ({ ip, from: ip, characters: "", model: "gpt-image-2", quality: "medium", templateFamily: "rubric-style", repeat: 1, refs: [] });
+  const newDraft = (ip = "") => ({ ip, characters: [], evalType: "그림체 정합성", model: "gpt-image-2", quality: "medium", repeat: 1 });
+  const EVAL_TYPES = ["그림체 정합성", "세이프티"], MAX_CHARS = 4;
   function create() {
-    const d = draft ??= newDraft();
-    const rubrics = A.tpl.families("rubric");
-    const ips = A.q.ips().map(g => g.name).filter(Boolean), chars = [...new Set(A.q.sets().flatMap(s => s.characters || []))];
-    A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 프롬프트로 넘어가요. IP·캐릭터는 엑셀을 올리면 자동으로 채워지니 비워 둬도 돼요.</p>
+    if (!draft) { A.go("/sets"); return; }   // 새 세트는 IP 화면에서만 만든다
+    const d = draft;
+    const g = A.q.ip(d.ip), pool = g ? ipChars(g) : [];
+    A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 프롬프트로 넘어가요.</p>
     <div class="form">
-      <div class="f"><label>IP</label><input class="in" id="fip" list="iplist" value="${esc(d.ip)}" placeholder="예: 가비지타임"><datalist id="iplist">${ips.map(c => `<option value="${esc(c)}">`).join("")}</datalist></div>
-      <div class="f"><label>캐릭터</label><input class="in" id="fch" list="chlist" value="${esc(d.characters)}" placeholder="쉼표로 구분, 최대 4명 (예: 박병찬, 성준수)"><datalist id="chlist">${chars.map(c => `<option value="${esc(c)}">`).join("")}</datalist></div>
+      <div class="f full"><label>IP</label><div class="ipfix">${esc(A.ipLabel(d.ip))}</div></div>
+      <div class="f full"><label>캐릭터</label>${pool.length ? `<div class="row names" id="fch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div><span class="hint">이 세트에 넣을 캐릭터를 눌러서 골라요. 최대 ${MAX_CHARS}명</span>`
+        : `<span class="hint">이 IP에 등록된 캐릭터가 없어요. Projects에서 Add Character로 추가해 주세요.</span>`}</div>
+      <div class="f full"><label>평가 유형</label><div class="seg" id="fev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>
       <div class="f"><label>모델·빌드</label><input class="in" id="fmodel" value="${esc(d.model)}"></div>
       <div class="f"><label>퀄리티</label><div class="seg" id="fq">${["low", "medium", "high"].map(q => `<button data-q="${q}" class="${d.quality === q ? "on" : ""}">${q}</button>`).join("")}</div></div>
-      <div class="f"><label>평가 템플릿<i>*</i></label><select class="in" id="ftpl">${rubrics.map(t => `<option value="${t.family}" ${d.templateFamily === t.family ? "selected" : ""}>${esc(t.name)} ${esc(t.version)} — ${esc(t.note || "")}</option>`).join("")}</select><span class="hint">세트를 만들 때 이 버전으로 고정돼요. 나중에 템플릿이 바뀌어도 이 세트 결과는 그대로예요.</span></div>
       <div class="f"><label>반복 수</label><input class="in" type="number" min="1" max="5" id="frep" value="${d.repeat}"><span class="hint">문항 하나를 몇 장 생성할지 (지시 QA는 3)</span></div>
-      <div class="f full"><label>레퍼런스 이미지</label><div class="drop" id="dref"><span class="msg">원작 레퍼런스를 끌어다 놓거나 <button class="btn" data-pick>파일 선택</button> · 이 칸을 누른 뒤 Ctrl+V로 붙여넣기</span><div class="thumbs" id="trefs"></div></div></div>
       <div class="f full"><div class="row"><button class="btn pri" id="fsave">세트 만들기</button><button class="btn" id="fcancel">취소</button><span class="saved" id="fstat"></span></div></div>
     </div>`;
     const bind = (id, k) => A.$("#" + id).oninput = e => d[k] = e.target.value;
-    bind("fip", "ip"); bind("fch", "characters"); bind("fmodel", "model"); bind("frep", "repeat");
-    A.$("#ftpl").onchange = e => { d.templateFamily = e.target.value; if (d.templateFamily === "rubric-instruction" && +d.repeat === 1) { d.repeat = 3; A.$("#frep").value = 3; } };
+    bind("fmodel", "model"); bind("frep", "repeat");
+    const stat = t => { const x = A.$("#fstat"); x.textContent = t; x.style.color = "var(--warn)"; };
+    A.$$("#fch .pick").forEach(b => b.onclick = () => {
+      const n = b.dataset.n, on = d.characters.includes(n);
+      if (!on && d.characters.length >= MAX_CHARS) { stat(`캐릭터는 최대 ${MAX_CHARS}명이에요`); return; }
+      d.characters = on ? d.characters.filter(x => x !== n) : pool.filter(x => x === n || d.characters.includes(x));
+      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on); A.$("#fstat").textContent = "";
+    });
+    A.$$("#fev button").forEach(b => b.onclick = () => { d.evalType = b.dataset.t; A.$$("#fev button").forEach(x => x.classList.toggle("on", x === b)); });
     A.$$("#fq button").forEach(b => b.onclick = () => { d.quality = b.dataset.q; A.$$("#fq button").forEach(x => x.classList.toggle("on", x === b)); });
-    const draw = () => { const t = A.$("#trefs"); t.innerHTML = d.refs.map((x, i) => `<div class="thumb"><img src="data:${x.mime};base64,${x.data}" alt=""><button class="x" data-i="${i}" aria-label="삭제">×</button></div>`).join(""); A.$$(".x", t).forEach(b => b.onclick = () => { d.refs.splice(+b.dataset.i, 1); draw(); }); };
-    draw();
-    const add = async files => { for (const f of files) { if (!f.type.startsWith("image/")) continue; try { const p = await A.img.prepare(f, 1200); if (!d.refs.some(x => x.id === p.id)) d.refs.push(p); } catch (e) { A.toast("이미지를 읽지 못했어요: " + f.name); } } draw(); };
-    const z = A.$("#dref"); z.tabIndex = 0;
-    z.ondragover = e => { e.preventDefault(); z.classList.add("over"); }; z.ondragleave = () => z.classList.remove("over");
-    z.ondrop = e => { e.preventDefault(); z.classList.remove("over"); add(e.dataTransfer.files); };
-    z.onpaste = e => { const fs = [...e.clipboardData.items].filter(i => i.kind === "file").map(i => i.getAsFile()); if (fs.length) { e.preventDefault(); add(fs); } };
-    A.$("[data-pick]").onclick = async e => { e.preventDefault(); add(await A.pickFiles({ accept: "image/*" })); };
-    A.$("#fcancel").onclick = () => { draft = null; A.go(d.from ? A.ipPath(d.from) : "/sets"); };
+    A.$("#fcancel").onclick = () => { draft = null; A.go(A.ipPath(d.ip)); };
     A.$("#fsave").onclick = async () => {
-      const chars = d.characters.split(",").map(s => s.trim()).filter(Boolean);
-      if (chars.length > 4) { A.$("#fstat").textContent = "캐릭터는 최대 4명이에요"; A.$("#fstat").style.color = "var(--warn)"; return; }
-      for (const r of d.refs) await A.db.put("blobs", r);
-      const set = { id: A.uid(), ip: d.ip.trim(), characters: chars, model: d.model.trim(), quality: d.quality, templateId: A.tpl.latest(d.templateFamily).id, repeat: Math.max(1, Math.min(5, +d.repeat || 1)), refs: d.refs.map(r => r.id), createdAt: Date.now(), createdBy: A.S.me };
+      /* 평가 항목(루브릭)은 지금 화풍 QA 템플릿 하나를 같이 쓴다. 평가 유형은 세트에 따로 적어 둔다 */
+      const set = { id: A.uid(), ip: d.ip, characters: d.characters.slice(), evalType: d.evalType, model: d.model.trim(), quality: d.quality, templateId: A.tpl.latest("rubric-style").id, repeat: Math.max(1, Math.min(5, +d.repeat || 1)), refs: [], createdAt: Date.now(), createdBy: A.S.me };
       const round = { id: A.uid(), setId: set.id, no: 1, model: set.model, genSettings: JSON.parse(JSON.stringify(A.tpl.preset())), status: "ready", note: "", createdAt: Date.now() };
       set.currentRoundId = round.id;
       await A.db.put("sets", set); await A.db.put("rounds", round);

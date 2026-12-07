@@ -22,7 +22,7 @@
     const badge = { prompts: prompts, generate: imgs.length ? `${done}/${imgs.length}` : "", review: imgs.length ? `${scored}/${imgs.length}` : "", analysis: "", report: issues ? `이슈 ${issues}` : "" };
     const t = A.S.templates[set.templateId];
     return `<div class="phead"><div><h2>${A.esc(A.setTitle(set))}</h2>
-      <div class="row" style="margin-top:6px">${set.code ? `<span class="chip">${A.esc(set.code)}</span>` : ""}<span class="chip">${A.esc(set.model || "모델 미기재")}</span><span class="chip">${A.esc(t ? t.name + " " + t.version : "템플릿 없음")}</span>${set.source?.formatName ? `<span class="chip">${A.esc(set.source.formatName)}</span>` : ""}${cur ? `<span class="chip g">${A.esc(ROUND_STATUS[cur.status] || cur.status)}</span>` : ""}</div></div>
+      <div class="row" style="margin-top:6px">${set.evalType ? `<span class="chip g">${A.esc(set.evalType)}</span>` : ""}${set.code ? `<span class="chip">${A.esc(set.code)}</span>` : ""}<span class="chip">${A.esc(set.model || "모델 미기재")}</span><span class="chip">${A.esc(t ? t.name + " " + t.version : "템플릿 없음")}</span>${set.source?.formatName ? `<span class="chip">${A.esc(set.source.formatName)}</span>` : ""}${cur ? `<span class="chip g">${A.esc(ROUND_STATUS[cur.status] || cur.status)}</span>` : ""}</div></div>
       <span style="flex:1"></span>
       ${rounds.length > 1 ? `<div class="seg" id="roundSeg">${rounds.map(r => `<button data-r="${r.id}" class="${cur?.id === r.id ? "on" : ""}">${r.no}차</button>`).join("")}</div>` : cur ? `<span class="chip">${cur.no}차</span>` : ""}
       <button class="btn" data-del-set>세트 삭제</button></div>
