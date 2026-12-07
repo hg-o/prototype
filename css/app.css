@@ -355,3 +355,8 @@ tr.more{display:none}tr.more.show{display:table-row}
 .pj-nm span{font-size:12px;font-weight:400;color:var(--faint);margin-left:4px}
 .pj-title{color:var(--faint);font-size:14px;margin:6px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pj-tag{display:inline-block;border:1px solid var(--line-2);border-radius:4px;padding:0 8px;font-size:13px;color:var(--faint);background:var(--panel-2)}
+/* IP의 캐릭터 이름 칩 · 새 IP의 Character List */
+.row.names{gap:4px}
+.clist{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel-2);display:flex;flex-direction:column;gap:10px}
+.clist .add{border:1px dashed var(--line-2);background:var(--panel);border-radius:6px;height:32px;font-size:18px;line-height:1;color:var(--muted)}
+.clist .add:hover{border-color:var(--accent);color:var(--accent-text)}

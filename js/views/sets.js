@@ -28,6 +28,7 @@
       return `<button class="card ipc" data-i="${i}"><div class="im">${c.src ? `<img src="${c.src}" alt="">` : `<div class="noimg">썸네일 없음</div>`}<span class="badge">세트 ${g.sets.length}</span></div>
         <div class="meta"><span class="nm">${esc(A.ipLabel(g.name))}</span>
         ${ipChips(g.rec) ? `<span class="row">${ipChips(g.rec)}</span>` : ""}
+        ${ipChars(g).length ? `<span class="row names">${nameChips(ipChars(g), 8)}</span>` : ""}
         <span class="when"><span>세트 ${g.sets.length}개</span><span>채점 ${c.scored}/${c.total}</span></span>
         <div class="prog"><span style="width:${Math.round(prog * 100)}%"></span></div></div></button>`;
     }).join("")}</div>`
@@ -40,16 +41,21 @@
   /* 새 IP: Webtoon Title · Target · Genre · Age를 모두 골라야 Create가 켜진다. IP 편집: 이름·분류·썸네일 */
   const TITLES = [["별정직 공무원", 826341], ["해시태그는 첫사랑", 844730], ["가비지타임", 703844], ["이직로그", 837659], ["작전명 순정", 793275], ["다정한 침입자", 840839], ["내 최애는 막차를 탄다", 834896]];
   const TARGETS = ["여성향", "남성향", "전체"], GENRES = ["로맨스", "로맨스판타지", "현대판타지", "현대", "아이돌", "스릴러", "모험", "판타지", "이세계", "기타"], AGES = ["미성년", "기본"];
+  /* IP의 캐릭터 = Projects에서 같은 작품 번호에 등록된 캐릭터. 작품을 모르는 예전 IP는 세트에 적힌 캐릭터로 대신한다 */
+  const ipTitleId = g => g.rec?.titleId || (TITLES.find(t => t[0] === g.name) || [])[1] || null;
+  const ipChars = g => { const id = ipTitleId(g); return id ? A.proj.byTitle(id).map(c => c.name) : [...new Set(g.sets.flatMap(s => s.characters || []))]; };
+  const nameChips = (names, max = 99) => names.slice(0, max).map(n => `<span class="chip">${esc(n)}</span>`).join("") + (names.length > max ? `<span class="chip g">+${names.length - max}</span>` : "");
   const ipChips = rec => rec ? [rec.target, rec.genre, rec.age].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join("") : "";
   function ipModal(g) {
     const r = g?.rec;
-    const d = { name: g?.name || "", titleId: r?.titleId || null, target: r?.target || "", genre: r?.genre || "", age: r?.age || "", thumb: r?.thumb ? A.S.blobs[r.thumb] || null : null };
+    const d = { name: g?.name || "", titleId: (g && ipTitleId(g)) || null, target: r?.target || "", genre: r?.genre || "", age: r?.age || "", thumb: r?.thumb ? A.S.blobs[r.thumb] || null : null };
     const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(o => `<button data-v="${esc(o)}" class="${cur === o ? "on" : ""}">${esc(o)}</button>`).join("")}</div>`;
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>${g ? "IP 편집" : "새 IP"}</h2><button class="btn" data-close>닫기</button></div>
       <p class="sub">${g ? "이름을 바꾸면 이 IP의 세트도 모두 새 이름으로 바뀌어요." : "네 가지를 모두 고르면 Create 버튼이 켜져요."}</p>
       <div class="form" style="grid-template-columns:1fr">
         ${g ? `<div class="f"><label>IP 이름<i>*</i></label><input class="in" id="ipName" value="${esc(d.name)}" placeholder="예: 가비지타임"></div>`
         : `<div class="f"><label>Webtoon Title<i>*</i></label><select class="in" id="ipTitle"><option value="">선택</option>${TITLES.map(([n, id]) => { const used = !!A.q.ipRec(n); return `<option value="${id}" ${used ? "disabled" : ""}>${esc(n)} (${id})${used ? " — 이미 있음" : ""}</option>`; }).join("")}</select></div>`}
+        <div class="f"${g && !d.titleId ? " hidden" : ""}><label>Character List</label><div class="clist" id="ipChars"></div><span class="hint">캐릭터를 추가하려면 Projects에서 Add Character를 해야 해요.</span></div>
         <div class="f"><label>Target${g ? "" : "<i>*</i>"}</label>${seg("ipTarget", TARGETS, d.target)}</div>
         <div class="f"><label>Genre${g ? "" : "<i>*</i>"}</label><select class="in" id="ipGenre"><option value="">선택</option>${GENRES.map(x => `<option ${d.genre === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
         <div class="f"><label>Age${g ? "" : "<i>*</i>"}</label>${seg("ipAge", AGES, d.age)}</div>
@@ -59,11 +65,20 @@
       </div>`);
     ov.firstElementChild.style.maxWidth = "560px";
     const saveBtn = A.$("#ipSave", ov);
+    /* Character List: 고른 작품에 Projects에서 등록된 캐릭터. 맨 아래 +는 Projects의 Add Character 창으로 간다 */
+    const drawChars = () => {
+      const box = A.$("#ipChars", ov);
+      if (!d.titleId) { box.innerHTML = `<span class="hint">Webtoon Title을 고르면 Projects에 등록된 캐릭터가 나와요.</span>`; return; }
+      const names = A.proj.byTitle(d.titleId).map(c => c.name);
+      box.innerHTML = `${names.length ? `<div class="row names">${nameChips(names)}</div>` : `<span class="hint">이 작품에 등록된 캐릭터가 없어요.</span>`}<button class="add" id="ipAddChar" title="Projects에서 Add Character" aria-label="캐릭터 추가">+</button>`;
+      A.$("#ipAddChar", ov).onclick = () => { ov.remove(); A.go("/projects/add/" + d.titleId); };
+    };
+    drawChars();
     const ready = () => g ? !!d.name.trim() : !!(d.titleId && d.target && d.genre && d.age);
     const sync = () => { saveBtn.disabled = !ready(); };
     const name = A.$("#ipName", ov), title = A.$("#ipTitle", ov);
     if (name) { name.focus(); name.oninput = () => { d.name = name.value; sync(); }; }
-    if (title) { title.focus(); title.onchange = () => { const t = TITLES.find(x => String(x[1]) === title.value); d.titleId = t ? t[1] : null; d.name = t ? t[0] : ""; sync(); }; }
+    if (title) { title.focus(); title.onchange = () => { const t = TITLES.find(x => String(x[1]) === title.value); d.titleId = t ? t[1] : null; d.name = t ? t[0] : ""; drawChars(); sync(); }; }
     const bindSeg = (id, k) => A.$$(`#${id} button`, ov).forEach(b => b.onclick = () => { d[k] = b.dataset.v; A.$$(`#${id} button`, ov).forEach(x => x.classList.toggle("on", x === b)); sync(); });
     bindSeg("ipTarget", "target"); bindSeg("ipAge", "age");
     A.$("#ipGenre", ov).onchange = e => { d.genre = e.target.value; sync(); };
