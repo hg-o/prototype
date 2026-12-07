@@ -373,3 +373,4 @@ tr.more{display:none}tr.more.show{display:table-row}
 .cacts{position:absolute;top:8px;right:8px;display:flex;gap:6px}
 .cacts .ipedit{position:static}
 .ipedit.del:hover{background:var(--warn);color:#fff}
+.ipdesc{margin:0 0 10px;padding:10px 14px;border-left:3px solid var(--line-2);background:var(--panel-2);border-radius:4px;white-space:pre-wrap;color:var(--muted)}

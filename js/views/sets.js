@@ -64,7 +64,7 @@
   const ipChips = rec => rec ? [rec.target, rec.genre, rec.age].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join("") : "";
   function ipModal(g, after) {
     const r = g?.rec;
-    const d = { name: g?.name || "", titleId: (g && ipTitleId(g)) || null, target: r?.target || "", genre: r?.genre || "", age: r?.age || "", thumb: r?.thumb ? A.S.blobs[r.thumb] || null : null };
+    const d = { name: g?.name || "", titleId: (g && ipTitleId(g)) || null, target: r?.target || "", genre: r?.genre || "", age: r?.age || "", desc: r?.desc || "", thumb: r?.thumb ? A.S.blobs[r.thumb] || null : null };
     const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(o => `<button data-v="${esc(o)}" class="${cur === o ? "on" : ""}">${esc(o)}</button>`).join("")}</div>`;
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>${g ? "IP 편집" : "새 IP"}</h2><button class="btn" data-close>닫기</button></div>
       <p class="sub">${g ? "이름을 바꾸면 이 IP의 세트도 모두 새 이름으로 바뀌어요." : "네 가지를 모두 고르면 Create 버튼이 켜져요."}</p>
@@ -75,6 +75,7 @@
         <div class="f"><label>Target${g ? "" : "<i>*</i>"}</label>${seg("ipTarget", TARGETS, d.target)}</div>
         <div class="f"><label>Genre${g ? "" : "<i>*</i>"}</label><select class="in" id="ipGenre"><option value="">선택</option>${GENRES.map(x => `<option ${d.genre === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
         <div class="f"><label>Age${g ? "" : "<i>*</i>"}</label>${seg("ipAge", AGES, d.age)}</div>
+        <div class="f"><label>IP 설명</label><textarea class="in" id="ipDesc" rows="3" placeholder="IP를 설명하는 프롬프트를 간단히 작성해주세요.">${esc(d.desc)}</textarea></div>
         <div class="f"><label>썸네일 <span class="hint" style="font-weight:400">선택</span></label><div class="drop" id="ipDrop"><span class="msg">이미지를 끌어다 놓거나 <button class="btn" data-pick>파일 선택</button> · 이 칸을 누른 뒤 Ctrl+V로 붙여넣기</span><div class="thumbs" id="ipThumb"></div></div><span class="hint">비워 두면 이 IP 세트의 첫 결과 이미지를 썸네일로 써요.</span></div>
         <div class="f"><div class="row"><button class="btn pri" id="ipSave">${g ? "저장" : "Create"}</button>${g ? `<button class="btn danger" id="ipDel">IP 삭제</button>` : ""}<span class="saved" id="ipStat"></span></div></div>
       </div>`);
@@ -96,6 +97,7 @@
     if (title) { title.focus(); title.onchange = () => { const t = TITLES.find(x => String(x[1]) === title.value); d.titleId = t ? t[1] : null; d.name = t ? t[0] : ""; drawChars(); sync(); }; }
     const bindSeg = (id, k) => A.$$(`#${id} button`, ov).forEach(b => b.onclick = () => { d[k] = b.dataset.v; A.$$(`#${id} button`, ov).forEach(x => x.classList.toggle("on", x === b)); sync(); });
     bindSeg("ipTarget", "target"); bindSeg("ipAge", "age");
+    A.$("#ipDesc", ov).oninput = e => d.desc = e.target.value;
     A.$("#ipGenre", ov).onchange = e => { d.genre = e.target.value; sync(); };
     sync();
     const draw = () => { const t = A.$("#ipThumb", ov); t.innerHTML = d.thumb ? `<div class="thumb"><img src="data:${d.thumb.mime};base64,${d.thumb.data}" alt=""><button class="x" aria-label="삭제">×</button></div>` : ""; const x = A.$(".x", t); if (x) x.onclick = () => { d.thumb = null; draw(); }; };
@@ -114,7 +116,7 @@
       if (g ? n !== g.name && A.q.ip(n) : A.q.ipRec(n)) return err("이미 있는 IP 이름이에요");
       if (d.thumb) await A.db.put("blobs", d.thumb);
       const rec = r || { id: A.uid(), createdAt: Date.now() };
-      Object.assign(rec, { name: n, titleId: d.titleId, target: d.target, genre: d.genre, age: d.age, thumb: d.thumb?.id || null });
+      Object.assign(rec, { name: n, titleId: d.titleId, target: d.target, genre: d.genre, age: d.age, desc: d.desc.trim(), thumb: d.thumb?.id || null });
       await A.db.put("ips", rec);
       if (g && g.name !== n) for (const x of g.sets) { x.ip = n; await A.db.put("sets", x); }
       ov.remove(); A.toast(g ? "IP를 저장했어요" : "IP를 만들었어요"); A.go(after || A.ipPath(n));
@@ -128,12 +130,12 @@
     const g = A.q.ip(name); if (!g) { A.go("/sets"); return; }
     const sets = g.sets;
     const shown = sets.filter(s => filter === "all" || STATUS_GROUP[A.q.curRound(s)?.status || "ready"] === filter);
-    A.V().innerHTML = `<h1>${esc(A.ipLabel(name))}</h1>${ipChips(g.rec) ? `<div class="row" style="margin:-4px 0 8px">${g.rec.titleId ? `<span class="chip">${g.rec.titleId}</span>` : ""}${ipChips(g.rec)}</div>` : ""}<p class="sub">시험지(엑셀)마다 세트를 하나 만들어요. 세트 안에서 프롬프트 → 생성 → 채점 → 분석 → 보고서 순서로 진행해요.</p>
+    A.V().innerHTML = `<h1>${esc(A.ipLabel(name))}</h1>${ipChips(g.rec) ? `<div class="row" style="margin:-4px 0 8px">${g.rec.titleId ? `<span class="chip">${g.rec.titleId}</span>` : ""}${ipChips(g.rec)}</div>` : ""}${g.rec?.desc ? `<p class="ipdesc">${esc(g.rec.desc)}</p>` : ""}<p class="sub">시험지(엑셀)마다 세트를 하나 만들어요. 세트 안에서 프롬프트 → 생성 → 채점 → 분석 → 보고서 순서로 진행해요.</p>
     <div class="bar"><button class="btn" id="back">‹ QA Home</button><button class="btn pri" id="new">+ 새 세트</button><button class="btn" id="editIp">${name ? "IP 편집" : "IP 이름 지정"}</button><span style="flex:1"></span>
       <div class="seg" id="flt">${[["all", "전체"], ["prep", "준비"], ["gen", "생성 중"], ["review", "채점 중"], ["done", "완료"]].map(([k, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
     ${shown.length ? `<div class="grid">${shown.map(s => {
       const c = cardStats(s); const st = c.r?.status || "ready"; const prog = c.imgs.length ? c.scored / c.imgs.length : 0;
-      return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span><span class="cacts"><span class="ipedit del" role="button" tabindex="0" data-del-set="${s.id}" title="세트 삭제" aria-label="세트 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
+      return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span><span class="cacts"><span class="ipedit" role="button" tabindex="0" data-edit-set="${s.id}" title="세트 수정" aria-label="세트 수정"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span><span class="ipedit del" role="button" tabindex="0" data-del-set="${s.id}" title="세트 삭제" aria-label="세트 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
         <div class="meta"><span class="nm">${esc(A.setCast(s))}</span>
         <span class="row">${s.evalType ? `<span class="chip g">${esc(s.evalType)}</span>` : ""}${s.code ? `<span class="chip">${esc(s.code)}</span>` : ""}<span class="chip">${esc(A.S.templates[s.templateId]?.name || "–")}</span>${c.r?.no > 1 ? `<span class="chip g">${c.r.no}차</span>` : ""}</span>
         <span class="when"><span>문항 ${c.prompts} × ${s.repeat || 1}</span><span>채점 ${c.scored}/${c.imgs.length}</span></span>
@@ -143,6 +145,7 @@
         : `<div class="empty"><b>${sets.length ? "이 상태의 세트가 없어요" : "이 IP에는 아직 세트가 없어요"}</b>새 세트를 만들어 시작해 보세요.</div>`}`;
     A.$$(".card").forEach(c => c.onclick = () => A.go(`/sets/${c.dataset.id}/${defaultStep(A.S.sets[c.dataset.id])}`));
     A.$$("#flt button").forEach(b => b.onclick = () => { filter = b.dataset.f; ip(name); });
+    cardAct("[data-edit-set]", b => setModal(A.S.sets[b.dataset.editSet], g, () => ip(name)));
     cardAct("[data-del-set]", async b => {
       if (!confirm("이 세트와 문항·이미지·점수·이슈·보고서를 모두 지울까요? 되돌릴 수 없어요.")) return;
       await A.deleteSet(A.S.sets[b.dataset.delSet]); A.toast("세트를 삭제했어요"); ip(name);
@@ -173,6 +176,31 @@
     const set = { id: A.uid(), ip: "", characters: [], model: "gpt-image-2", quality: "medium", templateId: A.tpl.latest(parsed.templateFamily || "rubric-style").id, repeat: parsed.repeat, refs: [], createdAt: Date.now(), createdBy: A.S.me || "샘플" };
     await A.importer.apply(set, parsed, { withScores: s.withScores });
     return set;
+  }
+
+  /* 세트 수정: 새 세트와 같은 항목(캐릭터 칩 · 평가 유형)을 고친다 */
+  function setModal(set, g, done) {
+    const pool = [...new Set([...ipChars(g), ...(set.characters || [])])];   // 예전 세트에만 있는 이름도 칩으로 남긴다
+    const d = { characters: (set.characters || []).slice(), evalType: set.evalType || "" };
+    const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>세트 수정</h2><button class="btn" data-close>닫기</button></div>
+      <p class="sub">문항·이미지·점수는 그대로 두고 세트 정보만 바꿔요.</p>
+      <div class="form" style="grid-template-columns:1fr">
+        <div class="f"><label>IP</label><div class="ipfix">${esc(A.ipLabel(g.name))}</div></div>
+        <div class="f"><label>캐릭터</label>${pool.length ? `<div class="row names" id="sch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div>` : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}</div>
+        <div class="f"><label>평가 유형</label><div class="seg" id="sev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>
+        <div class="f"><div class="row"><button class="btn pri" id="ssave">저장</button></div></div>
+      </div>`);
+    ov.firstElementChild.style.maxWidth = "640px";
+    A.$$("#sch .pick", ov).forEach(b => b.onclick = () => {
+      const n = b.dataset.n, on = d.characters.includes(n);
+      d.characters = on ? d.characters.filter(x => x !== n) : pool.filter(x => x === n || d.characters.includes(x));
+      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on);
+    });
+    A.$$("#sev button", ov).forEach(b => b.onclick = () => { d.evalType = b.dataset.t; A.$$("#sev button", ov).forEach(x => x.classList.toggle("on", x === b)); });
+    A.$("#ssave", ov).onclick = async () => {
+      set.characters = d.characters; if (d.evalType) set.evalType = d.evalType;
+      await A.db.put("sets", set); ov.remove(); A.toast("세트를 저장했어요"); done();
+    };
   }
 
   /* ---------- S2 새 세트 ---------- */
