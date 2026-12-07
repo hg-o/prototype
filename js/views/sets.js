@@ -186,8 +186,8 @@
       <p class="sub">문항·이미지·점수는 그대로 두고 세트 정보만 바꿔요.</p>
       <div class="form" style="grid-template-columns:1fr">
         <div class="f"><label>IP</label><div class="ipfix">${esc(A.ipLabel(g.name))}</div></div>
-        <div class="f"><label>캐릭터</label>${pool.length ? `<div class="row names" id="sch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div>` : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}</div>
         <div class="f"><label>평가 유형</label><div class="seg" id="sev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>
+        <div class="f"><label>캐릭터</label>${pool.length ? `<div class="row names" id="sch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div>` : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}</div>
         <div class="f"><div class="row"><button class="btn pri" id="ssave">저장</button></div></div>
       </div>`);
     ov.firstElementChild.style.maxWidth = "640px";
@@ -214,8 +214,8 @@
     A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 프롬프트로 넘어가요.</p>
     <div class="form">
       <div class="f full"><label>IP</label><div class="ipfix">${esc(A.ipLabel(d.ip))}</div></div>
-      <div class="f full"><label>캐릭터</label><div class="row names" id="fch"><button class="chip pick add" id="fchAdd" title="Projects에서 Add Character" aria-label="캐릭터 추가">+</button>${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div><span class="hint">${pool.length ? "이 세트에 넣을 캐릭터를 눌러서 골라요. +를 누르면 Projects의 Add Character로 가요." : "이 IP에 등록된 캐릭터가 없어요. +를 눌러 Projects에서 Add Character로 추가해 주세요."}</span></div>
       <div class="f full"><label>평가 유형</label><div class="seg" id="fev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>
+      <div class="f full"><label>캐릭터</label><div class="row names" id="fch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}<button class="chip pick add" id="fchAdd" title="Projects에서 Add Character" aria-label="캐릭터 추가">+</button></div><span class="hint">${pool.length ? "이 세트에 넣을 캐릭터를 눌러서 골라요. +를 누르면 Projects의 Add Character로 가요." : "이 IP에 등록된 캐릭터가 없어요. +를 눌러 Projects에서 Add Character로 추가해 주세요."}</span></div>
       <div class="f full"><div class="row"><button class="btn pri" id="fsave">세트 만들기</button><button class="btn" id="fcancel">취소</button><span class="saved" id="fstat"></span></div></div>
     </div>`;
     A.$("#fchAdd").onclick = () => { const id = g && ipTitleId(g); A.go("/projects/add" + (id ? "/" + id : "")); };
@@ -236,5 +236,5 @@
     };
   }
 
-  A.views.sets = { home, ip, create, loadSample };
+  A.views.sets = { home, ip, create, loadSample, draftIp: () => draft ? draft.ip : null };
 })(window.App);

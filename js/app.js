@@ -48,7 +48,7 @@
     const c = [["Image QA"]];   // [이름, 이동 경로]
     if (parts[0] === "sets") {
       c.push(["QA Home", "/sets"]);
-      if (parts[1] === "new") c.push(["새 세트"]);
+      if (parts[1] === "new") { const ip = A.views.sets.draftIp(); if (ip != null) c.push([A.ipLabel(ip), A.ipPath(ip)]); c.push(["새 세트"]); }
       else if (parts[1] === "ip") c.push([A.ipLabel(A.ipFromPath(parts[2]))]);
       else if (set) { const ip = A.q.ipKey(set); c.push([A.ipLabel(ip), A.ipPath(ip)], [A.setTitle(set)]); const s = STEPS.find(x => x[0] === parts[2]); if (s) c.push([s[1]]); }
     }
