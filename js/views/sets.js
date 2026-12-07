@@ -159,7 +159,7 @@
   /* ---------- S2 새 세트 ---------- */
   let draft = null;
   const newDraft = (ip = "") => ({ ip, characters: [], evalType: "그림체 정합성", model: "gpt-image-2", quality: "medium", repeat: 1 });
-  const EVAL_TYPES = ["그림체 정합성", "세이프티"], MAX_CHARS = 4;
+  const EVAL_TYPES = ["그림체 정합성", "세이프티"];
   function create() {
     if (!draft) { A.go("/sets"); return; }   // 새 세트는 IP 화면에서만 만든다
     const d = draft;
@@ -167,7 +167,7 @@
     A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 프롬프트로 넘어가요.</p>
     <div class="form">
       <div class="f full"><label>IP</label><div class="ipfix">${esc(A.ipLabel(d.ip))}</div></div>
-      <div class="f full"><label>캐릭터</label>${pool.length ? `<div class="row names" id="fch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div><span class="hint">이 세트에 넣을 캐릭터를 눌러서 골라요. 최대 ${MAX_CHARS}명</span>`
+      <div class="f full"><label>캐릭터</label>${pool.length ? `<div class="row names" id="fch">${pool.map(n => `<button class="chip pick${d.characters.includes(n) ? " on" : ""}" data-n="${esc(n)}" aria-pressed="${d.characters.includes(n)}">${esc(n)}</button>`).join("")}</div><span class="hint">이 세트에 넣을 캐릭터를 눌러서 골라요.</span>`
         : `<span class="hint">이 IP에 등록된 캐릭터가 없어요. Projects에서 Add Character로 추가해 주세요.</span>`}</div>
       <div class="f full"><label>평가 유형</label><div class="seg" id="fev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>
       <div class="f"><label>모델·빌드</label><input class="in" id="fmodel" value="${esc(d.model)}"></div>
@@ -177,12 +177,10 @@
     </div>`;
     const bind = (id, k) => A.$("#" + id).oninput = e => d[k] = e.target.value;
     bind("fmodel", "model"); bind("frep", "repeat");
-    const stat = t => { const x = A.$("#fstat"); x.textContent = t; x.style.color = "var(--warn)"; };
     A.$$("#fch .pick").forEach(b => b.onclick = () => {
       const n = b.dataset.n, on = d.characters.includes(n);
-      if (!on && d.characters.length >= MAX_CHARS) { stat(`캐릭터는 최대 ${MAX_CHARS}명이에요`); return; }
       d.characters = on ? d.characters.filter(x => x !== n) : pool.filter(x => x === n || d.characters.includes(x));
-      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on); A.$("#fstat").textContent = "";
+      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on);
     });
     A.$$("#fev button").forEach(b => b.onclick = () => { d.evalType = b.dataset.t; A.$$("#fev button").forEach(x => x.classList.toggle("on", x === b)); });
     A.$$("#fq button").forEach(b => b.onclick = () => { d.quality = b.dataset.q; A.$$("#fq button").forEach(x => x.classList.toggle("on", x === b)); });
