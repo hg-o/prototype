@@ -414,3 +414,18 @@ tr.more{display:none}tr.more.show{display:table-row}
 .btn.greg{padding:12px 18px;font-size:15px;gap:8px}
 .btn.greg svg{font-size:18px;flex:none}
 @media (max-width:760px){.ginfo{grid-template-columns:1fr 1fr}}
+
+/* 프롬프트 대기열의 O/X 열 */
+.ptb th.oxh{width:110px;position:relative;padding-right:22px;vertical-align:bottom}
+.ptb th.oxh span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;white-space:normal;word-break:keep-all}
+.ptb th.oxh .oxdel{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--faint);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;opacity:0}
+.ptb th.oxh:hover .oxdel,.ptb th.oxh .oxdel:focus{opacity:1}
+.ptb th.oxh .oxdel:hover{color:var(--warn)}
+.ptb th.oxadd{width:44px;text-align:center}
+.ptb th.oxadd button{width:28px;height:28px;border:1.5px dashed var(--line-2);border-radius:6px;background:var(--panel);color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.ptb th.oxadd button:hover{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.ptb td.oxc{text-align:center}
+.oxv{width:34px;height:30px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--faint);font-weight:700;cursor:pointer}
+.oxv:hover{border-color:var(--accent)}
+.oxv.o{color:var(--accent-text);border-color:var(--accent);background:var(--accent-soft)}
+.oxv.x{color:var(--warn);border-color:var(--warn)}

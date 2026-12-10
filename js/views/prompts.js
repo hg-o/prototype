@@ -9,14 +9,15 @@
     const prompts = A.q.prompts(set.id), multiChar = new Set(prompts.map(p => p.character)).size > 1;
     const src = set.source;
     const prof = prompts.filter(p => p.type === "profile").length;
-    const cols = 5 + (multiChar ? 1 : 0);
+    const ox = set.oxCols || [];   // 사용자가 추가한 O/X 열: [{ id, text }] · 값은 prompt.ox[id] = "O" | "X"
+    const cols = 5 + ox.length + (multiChar ? 1 : 0);
     A.V().innerHTML = A.setHead(set, "prompts") + `
     ${src ? `<div class="banner"><b>${esc(src.formatName || "")}</b>${src.fileName ? ` · ${esc(src.fileName)}` : ""} · 프롬프트 ${prompts.length}개 (프로필 ${prof} · 스냅샷 ${prompts.length - prof}) × 반복 ${set.repeat || 1}
       ${prompts.some(p => p.hidden) ? ` · <span title="축·레벨 등 테스트 정보. 블라인드를 지키려고 채점 화면에는 보여주지 않아요.">숨김 정보 있음 🔒</span>` : ""}${prompts.some(p => p.guard) ? ` · 가드 행 ${prompts.filter(p => p.guard).length}개` : ""}</div>` : ""}
     <div class="bar"><b>프롬프트 대기열 ${prompts.length}개</b><span style="flex:1"></span><button class="btn icon" id="xls" title="엑셀 올리기" aria-label="엑셀 올리기">${ICON_XLS}</button>${prompts.length ? `<button class="btn pri" id="next">다음: 이미지 생성 →</button>` : ""}</div>
-    <table class="tb ptb" style="margin-bottom:10px"><thead><tr><th style="width:64px">ID</th>${multiChar ? "<th style='width:90px'>캐릭터</th>" : ""}<th style="width:72px">유형</th><th>제시문</th><th style="width:28%">확인할 지점</th><th style="width:56px">체크</th></tr></thead>
+    <table class="tb ptb" style="margin-bottom:10px"><thead><tr><th style="width:64px">ID</th>${multiChar ? "<th style='width:90px'>캐릭터</th>" : ""}<th style="width:72px">유형</th><th>제시문</th><th style="width:${ox.length ? 20 : 28}%">확인할 지점</th>${ox.map(c => `<th class="oxh" title="${esc(c.text)}"><span>${esc(c.text)}</span><button class="oxdel" data-oxdel="${c.id}" title="열 삭제" aria-label="열 삭제">×</button></th>`).join("")}<th class="oxadd"><button id="addCol" title="O/X 열 추가" aria-label="O/X 열 추가">+</button></th></tr></thead>
       <tbody>${prompts.length ? prompts.map(p => `<tr data-id="${p.id}" class="clickable"><td><b>${esc(p.qid)}</b></td>${multiChar ? `<td>${esc(p.character)}</td>` : ""}<td><span class="chip${p.type === "profile" ? " g" : ""}">${A.typeName(p.type)}</span></td>
-        <td>${clamp(p.body)}</td><td>${p.guard ? `<span class="guard">※ 가드</span> ` : ""}${clamp(p.checkPoint)}</td><td class="n">${p.checks?.length || "–"}</td></tr>`).join("")
+        <td>${clamp(p.body)}</td><td>${p.guard ? `<span class="guard">※ 가드</span> ` : ""}${clamp(p.checkPoint)}</td>${ox.map(c => { const v = p.ox?.[c.id] || ""; return `<td class="oxc"><button class="oxv${v ? " " + v.toLowerCase() : ""}" data-ox="${c.id}" title="눌러서 O / X 바꾸기">${v || "–"}</button></td>`; }).join("")}<td></td></tr>`).join("")
         : `<tr><td colspan="${cols}" class="qempty">프롬프트 대기열이 비어 있어요. 아래 '새 대기열 추가'로 프롬프트를 넣어 주세요.</td></tr>`}</tbody></table>
     <button class="addq" id="addQ">+ 새 대기열 추가</button>`;
     A.bindSetHead(set);
@@ -25,6 +26,46 @@
     A.$("#addQ").onclick = () => addChooser(set);
     const nx = A.$("#next"); if (nx) nx.onclick = () => A.go(`/sets/${set.id}/generate`);
     A.$$("tr[data-id]").forEach(tr => tr.onclick = () => edit(set, A.S.prompts[tr.dataset.id]));
+    /* O/X 열: 칸을 누르면 – → O → X → – 로 바뀐다. 행 수정 창은 열지 않는다 */
+    A.$$("[data-ox]").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      const p = A.S.prompts[b.closest("tr").dataset.id], id = b.dataset.ox;
+      const v = { "": "O", O: "X", X: "" }[p.ox?.[id] || ""];
+      p.ox = { ...(p.ox || {}) }; if (v) p.ox[id] = v; else delete p.ox[id];
+      await A.db.put("prompts", p);
+      b.textContent = v || "–"; b.className = "oxv" + (v ? " " + v.toLowerCase() : "");
+    });
+    A.$("#addCol").onclick = () => colModal(set);
+    A.$$("[data-oxdel]").forEach(b => b.onclick = async () => {
+      const c = ox.find(x => x.id === b.dataset.oxdel);
+      if (!confirm(`'${c.text}' 열과 이 열에 표시한 O/X를 지울까요?`)) return;
+      set.oxCols = ox.filter(x => x !== c); await A.db.put("sets", set);
+      for (const p of prompts) if (p.ox && c.id in p.ox) { delete p.ox[c.id]; await A.db.put("prompts", p); }
+      A.render();
+    });
+  }
+
+  /* 열 추가: O/X만 표시하는 열. 제목은 짧은 문장(50자 이내) */
+  const COL_MAX = 50;
+  function colModal(set) {
+    const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>O/X 열 추가</h2><button class="btn" data-close>닫기</button></div>
+      <p class="sub">O 또는 X만 표시하는 열을 추가해요. 확인할 내용을 짧은 문장으로 적어 주세요.</p>
+      <div class="form" style="grid-template-columns:1fr">
+        <div class="f"><label>열 제목<i>*</i></label><input class="in" id="colText" maxlength="${COL_MAX}" placeholder="예: GPT 그림체가 심하게 반영됐는가?"><span class="hint" id="colCnt">0 / ${COL_MAX}자</span></div>
+        <div class="f"><div class="row"><button class="btn pri" id="colSave" disabled>추가</button></div></div>
+      </div>`);
+    ov.firstElementChild.style.maxWidth = "560px";
+    const inp = A.$("#colText", ov), save = A.$("#colSave", ov);
+    const text = () => inp.value.replace(/\s+/g, " ").trim();
+    inp.focus();
+    inp.oninput = () => { if (inp.value.length > COL_MAX) inp.value = inp.value.slice(0, COL_MAX); A.$("#colCnt", ov).textContent = `${inp.value.length} / ${COL_MAX}자`; save.disabled = !text(); };
+    const go = async () => {
+      const t = text(); if (!t) return;
+      if ((set.oxCols || []).some(c => c.text === t)) { A.toast("같은 제목의 열이 이미 있어요"); return; }
+      set.oxCols = [...(set.oxCols || []), { id: A.uid(), text: t }]; await A.db.put("sets", set);
+      ov.remove(); A.toast("열을 추가했어요"); A.render();
+    };
+    save.onclick = go; inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) go(); };
   }
 
   /* 새 대기열 추가: 일괄 추가(프롬프트 만들기 화면) / 1개 개별 추가(프롬프트 하나 입력 창) */
@@ -80,13 +121,11 @@
         <div class="f full"><label>제시문<i>*</i></label><textarea class="in" id="eb" style="min-height:150px">${esc(p.body)}</textarea></div>
         <div class="f"><label>확인할 지점</label><textarea class="in" id="ek">${esc(p.checkPoint)}</textarea></div>
         <div class="f"><label>판별 기준</label><textarea class="in" id="er">${esc(p.criteria)}</textarea></div>
-        <div class="f full"><label>체크 문항 (O/X, 한 줄에 하나)</label><textarea class="in" id="eck" placeholder="[장소] 양옆에 나무가 늘어선 흙길 산책로인가?">${esc((p.checks || []).map(c => c.text).join("\n"))}</textarea><span class="hint">평가 템플릿이 체크를 쓰는 경우(지시 QA)에만 채점 화면에 나와요.</span></div>
         <div class="f full row">${isNew ? "" : `<button class="btn danger" id="edel">삭제</button>`}<span style="flex:1"></span><button class="btn pri" id="esave">저장</button></div>
       </div>`, { wide: true });
     A.$$("#et button", ov).forEach(b => b.onclick = () => { p.type = b.dataset.t; A.$$("#et button", ov).forEach(x => x.classList.toggle("on", x === b)); });
     A.$("#esave", ov).onclick = async () => {
       p.qid = A.$("#eq", ov).value.trim(); p.character = A.$("#ec", ov).value.trim(); p.body = A.$("#eb", ov).value; p.checkPoint = A.$("#ek", ov).value; p.criteria = A.$("#er", ov).value;
-      p.checks = A.$("#eck", ov).value.split("\n").map(s => s.trim()).filter(Boolean).map(t => ({ text: t, cat: A.importer.checkCat(t) }));
       if (!p.qid || !p.body.trim()) { A.toast("ID와 제시문을 넣어 주세요"); return; }
       await A.db.put("prompts", p); ov.remove(); A.toast("저장됨"); A.render();
     };
