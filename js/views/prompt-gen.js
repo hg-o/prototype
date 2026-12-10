@@ -8,6 +8,8 @@
   const KINDS = [["cover", "Cover"], ["snapshot", "Snapshot"], ["half", "반반"]];
   const CLASS_OF = { 현대판타지: "현대초자연", 로맨스판타지: "역사이세계", 판타지: "역사이세계", 이세계: "역사이세계" };
   const ICON_EDIT = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
+  /* 여러 장이 겹쳐 쌓인 모양 + 더하기: 한꺼번에 만들어 대기열에 넣는다 */
+  const ICON_BULK = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4 6H2v14a2 2 0 002 2h14v-2H4V6zm16-4H8a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/></svg>`;
   const genPath = set => `/sets/${set.id}/prompts/gen`;
 
   function render(set) {
@@ -33,7 +35,7 @@
         <div class="f"><label>일괄 생성할 이미지 개수</label><input class="in" id="gCount" type="number" min="1" max="${MAX}" step="1" inputmode="numeric" value="${esc(s.count)}" placeholder="숫자 입력" style="width:160px"><span class="hint" id="gSplit"></span></div>
       </div></div>
 
-    <button class="btn pri greg" id="gReg">일괄 생성 프롬프트를 대기열에 등록</button>`;
+    <button class="btn pri greg" id="gReg">${ICON_BULK}<span>일괄 생성 프롬프트를 대기열에 등록</span></button>`;
     A.bindSetHead(set);
 
     A.$("#back").onclick = () => A.go(`/sets/${set.id}/prompts`);
@@ -50,9 +52,9 @@
     sync();
     A.$("#gReg").onclick = async e => {
       const n = count(); if (!n || !picked.length) return;
-      e.target.disabled = true;
+      A.$("#gReg").disabled = true;
       try { const added = await register(set, rec, s.kind, n); A.toast(`프롬프트 ${added}개를 대기열에 등록했어요`); A.go(`/sets/${set.id}/prompts`); }
-      catch (err) { console.error(err); A.toast(err.message); e.target.disabled = false; }
+      catch (err) { console.error(err); A.toast(err.message); A.$("#gReg").disabled = false; }
     };
   }
   const coverCount = (kind, n) => kind === "cover" ? n : kind === "snapshot" ? 0 : Math.ceil(n / 2);

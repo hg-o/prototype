@@ -411,5 +411,6 @@ tr.more{display:none}tr.more.show{display:table-row}
 .in:disabled{background:var(--panel-2);color:var(--muted);cursor:not-allowed;opacity:1}
 .chip.pick:disabled{cursor:not-allowed;opacity:.8}
 .chip.pick:disabled:not(.on):hover{border-color:var(--line-2)}
-.btn.greg{display:block;width:100%;padding:14px 16px;font-size:15px;text-align:left}
+.btn.greg{padding:12px 18px;font-size:15px;gap:8px}
+.btn.greg svg{font-size:18px;flex:none}
 @media (max-width:760px){.ginfo{grid-template-columns:1fr 1fr}}
