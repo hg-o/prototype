@@ -140,6 +140,31 @@
     return { setId, seed, created: t.toISOString().slice(0, 10), opts: { ...o, cast }, base, items, dropped };
   }
 
+  /* 일괄 제작: kinds(["cover"|"snapshot", …]) 개수만큼, 유형을 지정해서 뽑는다. ID는 startNo부터 이어 붙인다 */
+  function planKinds(o, kinds, startNo = 1) {
+    const cast = o.cast.slice(); if (!cast.length) throw new Error("등장인물이 필요해요");
+    const seed = o.seed || Math.floor(Math.random() * 1e6) + 1; const rng = RNG(seed);
+    const base = { ...D.baseline }; if (o.person === 3 && cast.length >= 2) base.crowd = 2;
+    const pool = rng.shuffle(compose("full", base)); const entries = [];
+    for (let i = 0; entries.length < kinds.length && i < kinds.length * 20 + pool.length; i++) {
+      let [mode, target, lv] = pool[i % pool.length], levels;
+      if (mode === "stress") { lv = stressLevels(rng, cast.length < 2 ? 1 : 5); levels = lv; target = ORDER.filter(x => lv[x] !== base[x]).join("+"); }
+      else levels = { ...base, ...lv };
+      if (mode !== "control") levels = Object.fromEntries(ORDER.map(x => [x, FREE.includes(x) && levels[x] === base[x] ? 0 : levels[x]]));
+      const it = buildItem(rng, kinds[entries.length], levels, cast, o, base);
+      if (it) entries.push([mode, target, levels, it]);
+    }
+    if (entries.length < kinds.length) throw new Error("프롬프트를 만들지 못했어요");
+    const t = new Date(); const ymd = String(t.getFullYear()).slice(2) + String(t.getMonth() + 1).padStart(2, "0") + String(t.getDate()).padStart(2, "0");
+    const setId = `${o.code || o.ip.replace(/\s/g, "").slice(0, 6)}-${ymd}-s${seed}`;
+    const MODE = { control: "대조군", sweep: "스윕", combo: "복합", stress: "스트레스" };
+    const items = entries.map(([mode, target, levels, it], i) => ({
+      id: "Q" + String(startNo + i).padStart(2, "0"), ...it,
+      map: { mode: MODE[mode], target: target ? target.split("+").map(AXNAME).join(" + ") : "-", levels, cast: it.cast_on_screen.map(c => `${c.name}(${c.gender})`).join(", ") },
+    }));
+    return { setId, seed, created: t.toISOString().slice(0, 10), opts: { ...o, cast }, base, items, dropped: [] };
+  }
+
   function brief(out) {
     const o = out.opts;
     const L = [`셋 ${out.setId} · IP ${o.ip} · ${o.person}인칭 · 유저 표기 "${o.userLabel}"` + (o.minor ? " · 미성년 IP" : "")];
@@ -258,5 +283,5 @@ ${brief(out)}`;
     return Object.fromEntries(Object.entries(j).map(([k, v]) => [k.trim().toUpperCase(), String(v)]));
   }
 
-  A.pgen = { D, plan, brief, draft, validate, toParsed, claudeInstruction, parseClaude, AXNAME };
+  A.pgen = { D, plan, planKinds, brief, draft, validate, toParsed, claudeInstruction, parseClaude, AXNAME };
 })(window.App);

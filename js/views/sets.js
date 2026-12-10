@@ -248,5 +248,7 @@
     },
   };
 
-  A.views.sets = { home, ip, create, loadSample, draftIp: () => draft ? draft.ip : null };
+  /* 다른 화면(프롬프트 일괄 제작)에서 IP 편집 · 세트 수정 · 새 세트로 보낼 때 쓴다 */
+  const startNew = name => { draft = newDraft(name); A.go("/sets/new"); };
+  A.views.sets = { home, ip, create, loadSample, draftIp: () => draft ? draft.ip : null, ipModal, setModal, ipChars, startNew };
 })(window.App);

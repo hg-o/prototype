@@ -400,3 +400,15 @@ tr.more{display:none}tr.more.show{display:table-row}
 .choose button:hover{border-color:var(--accent);background:var(--accent-soft)}
 .choose b{font-size:16px}
 .choose span{font-size:13px;color:var(--muted)}
+
+/* 프롬프트 일괄 제작 */
+.gbox{margin-bottom:18px;padding:16px 18px}
+.gbox .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;min-height:36px}
+.gbox .gh h4{margin:0;font-size:15px}
+.ginfo{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px 16px}
+.ginfo .f.full{grid-column:1/-1}
+.in:disabled{background:var(--panel-2);color:var(--muted);cursor:not-allowed;opacity:1}
+.chip.pick:disabled{cursor:not-allowed;opacity:.8}
+.chip.pick:disabled:not(.on):hover{border-color:var(--line-2)}
+.btn.greg{display:block;width:100%;padding:14px;font-size:15px}
+@media (max-width:760px){.ginfo{grid-template-columns:1fr 1fr}}

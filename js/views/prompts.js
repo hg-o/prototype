@@ -31,7 +31,7 @@
   function addChooser(set) {
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>새 대기열 추가</h2><button class="btn" data-close>닫기</button></div>
       <p class="sub">프롬프트를 어떻게 추가할지 골라 주세요.</p>
-      <div class="choose"><button id="cBulk"><b>일괄 추가</b><span>IP·캐스트를 고르면 축 × 강도를 배정해 프롬프트를 한꺼번에 만들어요.</span></button>
+      <div class="choose"><button id="cBulk"><b>일괄 추가</b><span>이미지 유형과 개수를 정하면 프롬프트를 한꺼번에 만들어 대기열에 넣어요.</span></button>
         <button id="cOne"><b>1개 개별 추가</b><span>프롬프트 하나를 직접 써서 대기열에 넣어요.</span></button></div>`);
     ov.firstElementChild.style.maxWidth = "600px";
     A.$("#cBulk", ov).onclick = () => { ov.remove(); A.go(`/sets/${set.id}/prompts/gen`); };
