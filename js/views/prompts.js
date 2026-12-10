@@ -121,7 +121,7 @@
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>${isNew ? "1개 개별 추가" : "프롬프트 수정 · " + esc(p.qid)}</h2><button class="btn" data-close>닫기</button></div>
       <div class="form" style="margin-top:14px">
         <div class="f full"><label>유형</label><div class="seg" id="et"><button data-t="profile" class="${p.type === "profile" ? "on" : ""}">Cover</button><button data-t="snapshot" class="${p.type === "snapshot" ? "on" : ""}">Snapshot</button></div></div>
-        <div class="f full"><label>등장인물</label><div class="castro"><div class="row names">${pool.length ? pool.map(n => `<button class="chip pick${picked.includes(n) ? " on" : ""}" aria-pressed="${picked.includes(n)}" disabled>${esc(n)}</button>`).join("") : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}</div><button class="btn icon" id="ecast" title="등장인물 수정" aria-label="등장인물 수정">${A.views.promptGen.ICON_EDIT}</button></div></div>
+        <div class="f full"><label>등장인물</label><div class="castro"><div class="row names">${pool.length ? pool.map(n => `<button class="chip pick${picked.includes(n) ? " on" : ""}" aria-pressed="${picked.includes(n)}" disabled>${esc(n)}</button>`).join("") : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}<button class="btn icon" id="ecast" title="등장인물 수정" aria-label="등장인물 수정">${A.views.promptGen.ICON_EDIT}</button></div></div></div>
         <div class="f full"><label>입력 프롬프트<i>*</i></label><textarea class="in" id="eb" style="min-height:150px">${esc(p.body)}</textarea></div>
         <div class="f"><label>확인할 지점</label><textarea class="in" id="ek">${esc(p.checkPoint)}</textarea></div>
         <div class="f"><label>판별 기준</label><textarea class="in" id="er">${esc(p.criteria)}</textarea></div>
