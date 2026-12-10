@@ -19,15 +19,15 @@
     A.V().innerHTML = A.setHead(set, "prompts") + `
     <div class="row" style="margin-bottom:14px"><button class="btn" id="back">← 프롬프트 대기열</button><h2 style="margin:0;font-size:17px">프롬프트 일괄 제작</h2></div>
 
-    <div class="ch gbox"><div class="gh"><h4>IP 정보</h4><button class="btn icon" id="gEditIp" title="IP 정보 수정" aria-label="IP 정보 수정">${ICON_EDIT}</button></div>
+    <div class="ch pgbox"><div class="gh"><h4>IP 정보</h4><button class="btn icon" id="gEditIp" title="IP 정보 수정" aria-label="IP 정보 수정">${ICON_EDIT}</button></div>
       <div class="ginfo">${ro("IP 이름", A.ipLabel(A.q.ipKey(set)))}${ro("Target", rec?.target)}${ro("Genre", rec?.genre)}${ro("Age", rec?.age)}
         <div class="f full"><label>IP 설명</label><textarea class="in" rows="3" placeholder="–" disabled>${esc(rec?.desc || "")}</textarea></div></div></div>
 
-    <div class="ch gbox"><div class="gh"><h4>등장인물</h4><button class="btn icon" id="gEditCast" title="등장인물 수정" aria-label="등장인물 수정">${ICON_EDIT}</button></div>
+    <div class="ch pgbox"><div class="gh"><h4>등장인물</h4><button class="btn icon" id="gEditCast" title="등장인물 수정" aria-label="등장인물 수정">${ICON_EDIT}</button></div>
       ${pool.length ? `<div class="row names">${pool.map(n => `<button class="chip pick${picked.includes(n) ? " on" : ""}" aria-pressed="${picked.includes(n)}" disabled>${esc(n)}</button>`).join("")}</div>` : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}
       <div class="hint" style="margin-top:8px">${picked.length ? `이 세트에 선택된 인물 ${picked.length}명` : "이 세트에 선택된 인물이 없어요. 수정 아이콘을 눌러 인물을 골라 주세요."}</div></div>
 
-    <div class="ch gbox"><div class="gh"><h4>일괄 생성 설정</h4></div>
+    <div class="ch pgbox"><div class="gh"><h4>일괄 생성 설정</h4></div>
       <div class="form" style="grid-template-columns:1fr;max-width:none">
         <div class="f"><label>일괄 생성할 이미지 유형</label><div class="seg" id="gKind">${KINDS.map(([k, n]) => `<button data-v="${k}" class="${s.kind === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
         <div class="f"><label>일괄 생성할 이미지 개수</label><input class="in" id="gCount" type="number" min="1" max="${MAX}" step="1" inputmode="numeric" value="${esc(s.count)}" placeholder="숫자 입력" style="width:160px"><span class="hint" id="gSplit"></span></div>
