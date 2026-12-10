@@ -14,7 +14,7 @@
     A.bindSetHead(set);
     A.$$("[data-sub]").forEach(b => b.onclick = () => A.go(`/sets/${set.id}/report/${b.dataset.sub}`));
     const box = A.$("#subview");
-    if (!round || (!scored && sub !== "rounds")) { box.innerHTML = `<div class="empty"><b>채점 결과가 없어요</b>③ 채점을 마치면 보고서를 만들 수 있어요.</div>`; return; }
+    if (!round || (!scored && sub !== "rounds")) { box.innerHTML = `<div class="empty"><b>채점 결과가 없어요</b>③ 이미지 평가을 마치면 보고서를 만들 수 있어요.</div>`; return; }
     ({ problem: reportView, good: reportView, fix: fixView, rounds: roundsView })[sub](set, round, box, sub);
   }
 
@@ -100,7 +100,7 @@
         <div class="f"><label>모델·빌드</label><input class="in" id="nm" value="${esc(last.model || set.model || "")}" placeholder="예: gpt-image-2 · build 1209"></div>
         <div class="f"><label>반영한 수정 프롬프트</label><select class="in" id="nf"><option value="">없음</option>${fixes.map(f => `<option value="${f.id}">${A.dt(f.createdAt)} · ${esc(f.problems.map(p => p.title).join(", ").slice(0, 60))}</option>`).join("")}</select></div>
         <div class="f"><label>메모</label><input class="in" id="nn" placeholder="무엇을 고친 회차인지"></div>
-        <div class="row"><button class="btn pri" id="ok">만들고 ② 생성으로</button></div></div>`);
+        <div class="row"><button class="btn pri" id="ok">만들고 ② 이미지 생성으로</button></div></div>`);
     A.$("#ok", ov).onclick = async () => {
       const r = { id: A.uid(), setId: set.id, no: last.no + 1, model: A.$("#nm", ov).value.trim(), genSettings: JSON.parse(JSON.stringify(last.genSettings)), status: "ready", note: A.$("#nn", ov).value.trim(), fixId: A.$("#nf", ov).value || null, createdAt: Date.now() };
       await A.db.put("rounds", r);

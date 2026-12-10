@@ -390,3 +390,13 @@ tr.more{display:none}tr.more.show{display:table-row}
 .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .cbtns .btn{justify-content:center;height:44px;padding:0 6px;font-size:15px;font-weight:700;border-color:var(--accent);color:var(--accent-text);white-space:nowrap}
 .cbtns .btn:hover{background:var(--accent);color:var(--accent-ink)}
+/* ① 프롬프트 등록: 빈 대기열 · 새 대기열 추가 · 추가 방식 고르기 · 아이콘 버튼 */
+.qempty{text-align:center;color:var(--muted);padding:28px 12px !important}
+.addq{display:block;width:100%;height:46px;border:1.5px dashed var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--muted);font-weight:700;margin-bottom:22px}
+.addq:hover{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.btn.icon{padding:8px 10px;font-size:18px}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choose button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel)}
+.choose button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.choose b{font-size:16px}
+.choose span{font-size:13px;color:var(--muted)}

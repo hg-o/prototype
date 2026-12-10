@@ -143,7 +143,7 @@
       ${sl(k, "model", "이미지 생성 모델")}${sl(k, "quality", "이미지 품질 (gpt 전용)")}${sl(k, "variant", "Prompt Variant")}${sl(k, "ratio", "출력 비율")}${sl(k, "logo", "로고")}${sl(k, "weight", "Retrieval 가중치")}
       ${k === "snapshot" ? `<div class="f full"><label><input type="checkbox" data-k="continuity" ${b[k].continuity ? "checked" : ""}> Snapshot Continuity 모드 <span class="hint">(QA에서는 끄는 걸 권해요)</span></label></div>` : ""}
       <div class="f full"><label>추가 지시</label><textarea class="in" data-k="extra">${esc(b[k].extra || "")}</textarea></div></div></div>`;
-    box.innerHTML = `<p class="note" style="margin:0 0 14px">새 세트·새 회차를 만들 때 ② 생성 화면에 들어가는 기본값이에요. 선택지는 IRS Snapshot Gen 화면과 같아요.</p>
+    box.innerHTML = `<p class="note" style="margin:0 0 14px">새 세트·새 회차를 만들 때 ② 이미지 생성 화면에 들어가는 기본값이에요. 선택지는 IRS Snapshot Gen 화면과 같아요.</p>
       <div class="two" style="grid-template-columns:1fr 1fr">${pane("profile", "프로필")}${pane("snapshot", "스냅샷")}</div>${saveBar(base)}<h4 style="margin:18px 0 6px">버전</h4>${versionList("gen-preset")}`;
     A.$("#vsave").onclick = async () => { A.$$("[data-p]").forEach(p => A.$$("[data-k]", p).forEach(i => b[p.dataset.p][i.dataset.k] = i.type === "checkbox" ? i.checked : i.type === "number" ? +i.value : i.value)); delete b.profile.refs; delete b.snapshot.refs; if (await doSave(base, b)) preset(box); };
   }

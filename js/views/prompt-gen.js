@@ -1,4 +1,4 @@
-/* ① 프롬프트 › 프롬프트 만들기 — qa-set-gen 스킬을 화면으로 옮김
+/* ① 프롬프트 등록 › 프롬프트 만들기 — qa-set-gen 스킬을 화면으로 옮김
    셋업(IP·캐스트·인칭·규모) → 배정(블라인드) → 제시문(자동 초안 / Claude 복사·붙여넣기) → 검사 → 세트에 적용 */
 (function (A) {
   const { esc } = A;
@@ -26,7 +26,7 @@
     const issuesAll = s.out ? s.out.items.map(it => [it.id, A.pgen.validate(s.texts[it.id], s.banNames)]) : [];
     const bad = issuesAll.filter(([, v]) => v.length).length, filled = s.out ? s.out.items.filter(it => (s.texts[it.id] || "").trim()).length : 0;
     A.V().innerHTML = A.setHead(set, "prompts") + `
-    <div class="row" style="margin-bottom:14px"><button class="btn" id="back">← 문항 목록</button><h2 style="margin:0;font-size:17px">프롬프트 만들기</h2><span class="chip">qa-set-gen 방식 · 축 정의 ${esc(D.version)}</span><span style="flex:1"></span><span class="saved">엑셀 없이 여기서 시험지를 바로 만들어요</span></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="back">← 프롬프트 대기열</button><h2 style="margin:0;font-size:17px">프롬프트 만들기</h2><span class="chip">qa-set-gen 방식 · 축 정의 ${esc(D.version)}</span><span style="flex:1"></span><span class="saved">엑셀 없이 여기서 시험지를 바로 만들어요</span></div>
 
     <div class="ch" style="margin-bottom:18px"><h4>1. 셋업</h4>
       <div class="form" style="max-width:none">
@@ -54,7 +54,7 @@
       <div class="stats" style="margin-bottom:10px">${[["문항", s.out.items.length], ["프로필", s.out.items.filter(i => i.kind === "cover").length], ["스냅샷", s.out.items.filter(i => i.kind === "snapshot").length], ["빠진 항목", s.out.dropped.length]].map(([k, v]) => `<div class="st"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>
       <button class="btn sm" id="gMap">${s.showMap ? "배정 내용 숨기기" : "🔒 배정 내용 보기 (관리자)"}</button>
       ${s.showMap ? `<table class="tb" style="margin-top:10px"><thead><tr><th>ID</th><th>모드</th><th>타깃 축</th><th>유형</th><th>화면 인물</th>${A.pgen.D.order.map(k => `<th class="n">${esc(A.pgen.AXNAME(k))}</th>`).join("")}</tr></thead><tbody>${s.out.items.map(it => `<tr><td><b>${it.id}</b></td><td>${esc(it.map.mode)}</td><td>${esc(it.map.target)}</td><td>${it.kind === "cover" ? "프로필" : "스냅샷"}</td><td>${esc(it.map.cast)}</td>${A.pgen.D.order.map(k => { const v = it.map.levels[k]; return `<td class="n ${v !== 0 && v !== s.out.base[k] ? "good" : ""}">${v === 0 ? "–" : v}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`
-        : `<p class="note" style="margin:8px 0 0">채점자는 어떤 축·레벨을 테스트하는지 몰라야 해서 기본으로 숨겨 둬요. 세트에 적용하면 이 정보는 숨김 정보(QA_MAP)로 들어가고, ④ 분석의 축·레벨 표에 쓰여요.</p>`}
+        : `<p class="note" style="margin:8px 0 0">채점자는 어떤 축·레벨을 테스트하는지 몰라야 해서 기본으로 숨겨 둬요. 세트에 적용하면 이 정보는 숨김 정보(QA_MAP)로 들어가고, ④ 결과 리포트의 축·레벨 표에 쓰여요.</p>`}
     </div>
 
     <div class="ch" style="margin-bottom:18px"><h4>3. 제시문 쓰기 <small>${filled} / ${s.out.items.length}개 작성 · 검사 걸림 ${bad}개</small></h4>

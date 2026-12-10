@@ -1,4 +1,4 @@
-/* S4 ② 생성 — 실제 IRS 'Snapshot Gen' 화면 구조를 따른다
+/* S4 ② 이미지 생성 — 실제 IRS 'Snapshot Gen' 화면 구조를 따른다
    프로젝트 → [결과 목록 | 생성] 탭. 생성 탭: 스냅샷/프로필 Gen 전환 · 캐릭터 · 입력 데이터(=QA 세트 문항) · 모델/품질/Variant/비율/로고 · Continuity
    · Retrieval Test · 가중치 · LLM Safety Check · 이미지 생성. 결과 목록 탭: 카드 그리드 + 페이지 (목업 큐) */
 (function (A) {
@@ -44,7 +44,7 @@
   function render(set) {
     const round = A.q.curRound(set); const prompts = A.q.prompts(set.id);
     if (!round) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>회차가 없어요</b></div>`; A.bindSetHead(set); return; }
-    if (!prompts.length) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>문항이 없어요</b>① 프롬프트에서 먼저 엑셀을 올리거나 프롬프트를 만들어 주세요.</div>`; A.bindSetHead(set); return; }
+    if (!prompts.length) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>문항이 없어요</b>① 프롬프트 등록에서 먼저 엑셀을 올리거나 프롬프트를 만들어 주세요.</div>`; A.bindSetHead(set); return; }
     const imgs0 = A.q.images(round.id);
     const u = UI[set.id] ||= { tab: imgs0.some(i => i.status === "done") ? "results" : "gen", kind: prompts.some(p => p.type === "snapshot") ? "snapshot" : "profile", char: "", page: 1, filter: "all", idx: 0 };
     const chars = [...new Set(prompts.map(p => p.character).filter(Boolean))];
@@ -74,7 +74,7 @@
       <p class="note" style="margin:-6px 0 16px">${u.kind === "snapshot" ? "스냅샷 설명 기반으로 웹툰 스타일 스냅샷 이미지를 생성합니다." : "프로필(Cover) 설명 기반으로 캐릭터 프로필 이미지를 생성합니다."} 설정은 ${u.kind === "snapshot" ? "스냅샷" : "프로필"} 문항에만 적용돼요.</p>
       ${field("캐릭터", `<select class="in" id="gChar"><option value="">전체</option>${chars.map(c => `<option ${u.char === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`)}
       <div class="gf"><div class="row" style="justify-content:space-between"><b>입력 데이터 <span class="hint" style="font-weight:400">QA 세트 문항을 차례로 넣어요 · ${pick.length}개 × 반복 ${rep}</span></b>
-        <div class="row"><button class="btn sm" id="gPrev" ${u.idx ? "" : "disabled"}>‹</button><span class="saved" style="min-width:70px;text-align:center">${cur ? `${esc(cur.qid)} · ${u.idx + 1}/${pick.length}` : "–"}</span><button class="btn sm" id="gNextP" ${u.idx < pick.length - 1 ? "" : "disabled"}>›</button><button class="btn sm" id="gEdit">① 프롬프트에서 고치기</button></div></div>
+        <div class="row"><button class="btn sm" id="gPrev" ${u.idx ? "" : "disabled"}>‹</button><span class="saved" style="min-width:70px;text-align:center">${cur ? `${esc(cur.qid)} · ${u.idx + 1}/${pick.length}` : "–"}</span><button class="btn sm" id="gNextP" ${u.idx < pick.length - 1 ? "" : "disabled"}>›</button><button class="btn sm" id="gEdit">① 프롬프트 등록에서 고치기</button></div></div>
         <textarea class="in" readonly style="font-size:13px;min-height:130px;max-height:310px;background:var(--panel-2)">${esc(cur?.body || "이 조건에 맞는 문항이 없어요")}</textarea></div>
       <div class="gopts">
         ${field("이미지 생성 모델", sel("oModel", "model", cfg.model, 260))}
@@ -172,7 +172,7 @@
         <button class="btn" id="rReload">${I.reload}<span>새로고침</span></button>
         <button class="btn" id="gRetry">실패만 재시도</button>
         <button class="btn" id="gFolder" title="파일명에 Q01 같은 문항 ID가 들어 있으면 자동으로 맞춰 넣어요">결과 이미지 폴더 연결</button>
-        <button class="btn pri" id="gNext">다음: 채점 →</button></div>
+        <button class="btn pri" id="gNext">다음: 이미지 평가 →</button></div>
       <div class="stats" id="gStats"></div><div id="gGrid"></div><div id="gPager" class="pager"></div>`;
     const list = () => {
       const all = A.q.images(round.id).filter(i => { const p = A.S.prompts[i.promptId]; return p && (!u.char || p.character === u.char); });

@@ -1,4 +1,4 @@
-/* S7 ④ 분석 — 요약 · 분포 · 이슈 태그 · 체크 준수율 · 캐릭터별 · 축/레벨(숨김) · 정합성 · 회차 비교 */
+/* S7 ④ 결과 리포트 — 요약 · 분포 · 이슈 태그 · 체크 준수율 · 캐릭터별 · 축/레벨(숨김) · 정합성 · 회차 비교 */
 (function (A) {
   const { esc } = A;
   let showHidden = false;
@@ -12,7 +12,7 @@
   function render(set) {
     const round = A.q.curRound(set);
     const an = round ? A.analysis.forRound(set, round.id) : null;
-    if (!an || !an.scored) { A.V().innerHTML = A.setHead(set, "analysis") + `<div class="empty"><b>아직 채점한 이미지가 없어요</b>③ 채점을 하면 여기에서 결과를 볼 수 있어요.</div>`; A.bindSetHead(set); return; }
+    if (!an || !an.scored) { A.V().innerHTML = A.setHead(set, "analysis") + `<div class="empty"><b>아직 채점한 이미지가 없어요</b>③ 이미지 평가을 하면 여기에서 결과를 볼 수 있어요.</div>`; A.bindSetHead(set); return; }
     const rub = A.tpl.rubricOf(set), R = rub.analysis;
     const prevRound = A.q.rounds(set.id).filter(r => r.no < round.no).slice(-1)[0];
     const cmp = prevRound ? A.analysis.compare(A.analysis.forRound(set, prevRound.id), an) : null;

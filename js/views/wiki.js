@@ -79,7 +79,7 @@
       ${list.length ? `<table class="tb"><thead><tr><th style="width:56px"></th><th>카테고리</th><th>제목</th><th>세트 · 문항</th><th>심각도</th><th>작성자</th><th>상태</th><th>날짜</th></tr></thead><tbody>
         ${list.map(i => { const im = A.S.images[i.imageId]; return `<tr class="clickable" data-id="${i.id}"><td>${im ? `<div class="thumb" style="width:44px;height:44px"><img src="${A.img.of(im)}" alt=""></div>` : ""}</td><td><span class="chip">${esc(i.categoryName)}</span></td><td><b>${esc(i.fields.title)}</b></td><td>${esc(i.auto?.세트 || "")}<br><small class="hint">${esc(i.auto?.회차 || "")} · ${esc(i.auto?.문항 || "")}</small></td>
           <td><span class="chip sev-${esc(i.fields.severity || "")}">${esc(i.fields.severity || "–")}</span></td><td>${esc(i.createdBy)}</td><td><span class="chip ${i.sync === "synced" ? "g" : ""}">${i.status === "resolved" ? "해결됨" : SYNC[i.sync]}</span></td><td><small>${A.dt(i.createdAt)}</small></td></tr>`; }).join("")}</tbody></table>`
-        : `<div class="empty"><b>${all.length ? "조건에 맞는 이슈가 없어요" : "아직 위키 이슈가 없어요"}</b>③ 채점 화면에서 '위키로 보내기'(단축키 W)를 누르면 여기에 쌓여요.</div>`}`;
+        : `<div class="empty"><b>${all.length ? "조건에 맞는 이슈가 없어요" : "아직 위키 이슈가 없어요"}</b>③ 이미지 평가 화면에서 '위키로 보내기'(단축키 W)를 누르면 여기에 쌓여요.</div>`}`;
     A.$("#fs").onchange = e => { flt.set = e.target.value; render(); };
     A.$("#fc").onchange = e => { flt.cat = e.target.value; render(); };
     A.$("#fy").onchange = e => { flt.sync = e.target.value; render(); };

@@ -1,4 +1,4 @@
-/* S5 ③ 채점 — 한 장씩 평가. 평가 입력은 세트에 고정된 평가 템플릿으로 그린다.
+/* S5 ③ 이미지 평가 — 한 장씩 평가. 평가 입력은 세트에 고정된 평가 템플릿으로 그린다.
    블라인드: 문항의 hidden(QA_MAP 축·레벨)은 이 화면에 절대 렌더하지 않는다.
    단축키: 1~5 점수 · 0 판정불가 · ↑/↓ 항목 이동 · ←/→ 이전/다음 · O 토글 · W 위키로 보내기 */
 (function (A) {
@@ -16,7 +16,7 @@
   function render(set, rest) {
     const rub = A.tpl.rubricOf(set); const round = A.q.curRound(set);
     const imgs = round ? A.q.images(round.id).filter(i => i.status === "done") : [];
-    if (!imgs.length) { A.V().innerHTML = A.setHead(set, "review") + `<div class="empty"><b>채점할 이미지가 없어요</b>② 생성에서 이미지를 먼저 만들어 주세요.</div>`; A.bindSetHead(set); return; }
+    if (!imgs.length) { A.V().innerHTML = A.setHead(set, "review") + `<div class="empty"><b>채점할 이미지가 없어요</b>② 이미지 생성에서 이미지를 먼저 만들어 주세요.</div>`; A.bindSetHead(set); return; }
     let cur = A.S.images[rest[0]];
     if (!cur || cur.roundId !== round.id) cur = imgs.find(i => !isDone(A.S.scores[i.id], rub)) || imgs[0];
     const idx = imgs.indexOf(cur); const p = A.S.prompts[cur.promptId];
