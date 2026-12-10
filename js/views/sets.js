@@ -214,7 +214,7 @@
     if (!draft) { A.go("/sets"); return; }   // 새 세트는 IP 화면에서만 만든다
     const d = draft;
     const g = A.q.ip(d.ip), pool = g ? ipChars(g) : [];
-    A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 프롬프트 등록로 넘어가요.</p>
+    A.V().innerHTML = `<h1>새 세트</h1><p class="sub">세트 정보를 넣고 만들면 ① 이미지 프롬프트 등록으로 넘어가요.</p>
     <div class="form">
       <div class="f full"><label>IP</label><div class="ipfix">${esc(A.ipLabel(d.ip))}</div></div>
       <div class="f full"><label>평가 유형</label><div class="seg" id="fev">${EVAL_TYPES.map(t => `<button data-t="${t}" class="${d.evalType === t ? "on" : ""}">${t}</button>`).join("")}</div></div>

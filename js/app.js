@@ -6,7 +6,7 @@
   A.go = path => { if (location.hash === "#" + path) A.render(); else location.hash = path; };
   A.route = () => { const h = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean); return { parts: h.map(decodeURIComponent) }; };
 
-  const STEPS = [["prompts", "① 프롬프트 등록"], ["generate", "② 이미지 생성"], ["review", "③ 이미지 평가"], ["analysis", "④ 결과 리포트"], ["report", "⑤ 보고서·개선"]];
+  const STEPS = [["prompts", "① 이미지 프롬프트 등록"], ["generate", "② 이미지 생성"], ["review", "③ 이미지 평가"], ["analysis", "④ 결과 리포트"], ["report", "⑤ 보고서·개선"]];
   A.STEPS = STEPS;
   const ROUND_STATUS = { ready: "준비", generating: "생성 중", generated: "생성 완료", reviewing: "채점 중", analyzed: "분석", reported: "보고서 확정", fix: "수정 요청", closed: "종료" };
   A.ROUND_STATUS = ROUND_STATUS;

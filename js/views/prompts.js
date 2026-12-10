@@ -1,4 +1,4 @@
-/* S3 ① 프롬프트 등록 — 프롬프트 대기열 검토/수정 · 새 대기열 추가(일괄 / 1개 개별) · 엑셀 올리기(아이콘) */
+/* S3 ① 이미지 프롬프트 등록 — 프롬프트 대기열 검토/수정 · 새 대기열 추가(일괄 / 1개 개별) · 엑셀 올리기(아이콘) */
 (function (A) {
   const { esc } = A;
   const clamp = (s, n = 2) => `<span class="clamp" style="-webkit-line-clamp:${n}">${esc(s)}</span>`;

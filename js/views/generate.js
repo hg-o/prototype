@@ -44,7 +44,7 @@
   function render(set) {
     const round = A.q.curRound(set); const prompts = A.q.prompts(set.id);
     if (!round) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>회차가 없어요</b></div>`; A.bindSetHead(set); return; }
-    if (!prompts.length) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>문항이 없어요</b>① 프롬프트 등록에서 먼저 엑셀을 올리거나 프롬프트를 만들어 주세요.</div>`; A.bindSetHead(set); return; }
+    if (!prompts.length) { A.V().innerHTML = A.setHead(set, "generate") + `<div class="empty"><b>문항이 없어요</b>① 이미지 프롬프트 등록에서 먼저 엑셀을 올리거나 프롬프트를 만들어 주세요.</div>`; A.bindSetHead(set); return; }
     const imgs0 = A.q.images(round.id);
     const u = UI[set.id] ||= { tab: imgs0.some(i => i.status === "done") ? "results" : "gen", kind: prompts.some(p => p.type === "snapshot") ? "snapshot" : "profile", char: "", page: 1, filter: "all", idx: 0 };
     const chars = [...new Set(prompts.map(p => p.character).filter(Boolean))];
@@ -74,7 +74,7 @@
       <p class="note" style="margin:-6px 0 16px">${u.kind === "snapshot" ? "스냅샷 설명 기반으로 웹툰 스타일 스냅샷 이미지를 생성합니다." : "프로필(Cover) 설명 기반으로 캐릭터 프로필 이미지를 생성합니다."} 설정은 ${u.kind === "snapshot" ? "스냅샷" : "프로필"} 문항에만 적용돼요.</p>
       ${field("캐릭터", `<select class="in" id="gChar"><option value="">전체</option>${chars.map(c => `<option ${u.char === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`)}
       <div class="gf"><div class="row" style="justify-content:space-between"><b>입력 데이터 <span class="hint" style="font-weight:400">QA 세트 문항을 차례로 넣어요 · ${pick.length}개 × 반복 ${rep}</span></b>
-        <div class="row"><button class="btn sm" id="gPrev" ${u.idx ? "" : "disabled"}>‹</button><span class="saved" style="min-width:70px;text-align:center">${cur ? `${esc(cur.qid)} · ${u.idx + 1}/${pick.length}` : "–"}</span><button class="btn sm" id="gNextP" ${u.idx < pick.length - 1 ? "" : "disabled"}>›</button><button class="btn sm" id="gEdit">① 프롬프트 등록에서 고치기</button></div></div>
+        <div class="row"><button class="btn sm" id="gPrev" ${u.idx ? "" : "disabled"}>‹</button><span class="saved" style="min-width:70px;text-align:center">${cur ? `${esc(cur.qid)} · ${u.idx + 1}/${pick.length}` : "–"}</span><button class="btn sm" id="gNextP" ${u.idx < pick.length - 1 ? "" : "disabled"}>›</button><button class="btn sm" id="gEdit">① 이미지 프롬프트 등록에서 고치기</button></div></div>
         <textarea class="in" readonly style="font-size:13px;min-height:130px;max-height:310px;background:var(--panel-2)">${esc(cur?.body || "이 조건에 맞는 문항이 없어요")}</textarea></div>
       <div class="gopts">
         ${field("이미지 생성 모델", sel("oModel", "model", cfg.model, 260))}
