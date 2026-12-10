@@ -16,7 +16,7 @@
       ${prompts.some(p => p.hidden) ? ` · <span title="축·레벨 등 테스트 정보. 블라인드를 지키려고 채점 화면에는 보여주지 않아요.">숨김 정보 있음 🔒</span>` : ""}${prompts.some(p => p.guard) ? ` · 가드 행 ${prompts.filter(p => p.guard).length}개` : ""}</div>` : ""}
     <div class="row" style="margin-bottom:14px"><button class="btn pri" id="mkP">+ 이미지 생성 프롬프트 만들기</button></div>
     <div class="bar"><b>프롬프트 대기열 ${prompts.length}개</b><span style="flex:1"></span><button class="btn icon" id="xls" title="엑셀 올리기" aria-label="엑셀 올리기">${ICON_XLS}</button>${prompts.length ? `<button class="btn pri" id="next">다음: 이미지 생성 →</button>` : ""}</div>
-    <table class="tb ptb" style="margin-bottom:10px"><thead><tr><th style="width:64px">ID</th>${multiChar ? "<th style='width:90px'>캐릭터</th>" : ""}<th style="width:72px">유형</th><th>제시문</th><th style="width:${ox.length ? 20 : 28}%">확인할 지점</th>${ox.map(c => `<th class="oxh" title="${esc(c.text)}"><span>${esc(c.text)}</span><button class="oxdel" data-oxdel="${c.id}" title="열 삭제" aria-label="열 삭제">×</button></th>`).join("")}<th class="oxadd"><button id="addCol" title="O/X 열 추가" aria-label="O/X 열 추가">+</button></th></tr></thead>
+    <table class="tb ptb" style="margin-bottom:10px"><thead><tr><th style="width:64px">ID</th>${multiChar ? "<th style='width:90px'>캐릭터</th>" : ""}<th style="width:72px">유형</th><th>입력 프롬프트</th><th style="width:${ox.length ? 20 : 28}%">확인할 지점</th>${ox.map(c => `<th class="oxh" title="${esc(c.text)}"><span>${esc(c.text)}</span><button class="oxdel" data-oxdel="${c.id}" title="열 삭제" aria-label="열 삭제">×</button></th>`).join("")}<th class="oxadd"><button id="addCol" title="O/X 열 추가" aria-label="O/X 열 추가">+</button></th></tr></thead>
       <tbody>${prompts.length ? prompts.map(p => `<tr data-id="${p.id}" class="clickable"><td><b>${esc(p.qid)}</b></td>${multiChar ? `<td>${esc(p.character)}</td>` : ""}<td><span class="chip${p.type === "profile" ? " g" : ""}">${A.typeName(p.type)}</span></td>
         <td>${clamp(p.body)}</td><td>${p.guard ? `<span class="guard">※ 가드</span> ` : ""}${clamp(p.checkPoint)}</td>${ox.map(c => { const v = p.ox?.[c.id] || ""; return `<td class="oxc"><button class="oxv${v ? " " + v.toLowerCase() : ""}" data-ox="${c.id}" title="눌러서 O / X 바꾸기">${v || "–"}</button></td>`; }).join("")}<td></td></tr>`).join("")
         : `<tr><td colspan="${cols}" class="qempty">프롬프트 대기열이 비어 있어요. 아래 '새 대기열 추가'로 프롬프트를 넣어 주세요.</td></tr>`}</tbody></table>
@@ -89,7 +89,7 @@
           <label class="row" style="font-size:13px;color:var(--muted)"><input type="checkbox" id="withScores" checked> 엑셀에 점수가 있으면 같이 가져오기 <span class="hint">(끄면 같은 시험지로 새로 채점)</span></label>
           <div id="xstat" class="saved"></div></div></div>
       <div class="f"><label>직접 붙여넣기</label>
-        <textarea class="in log" id="paste" placeholder="한 줄에 하나: Q01 | 스냅샷 | 제시문&#10;여러 줄 제시문은 다음 줄에 이어서 쓰면 돼요.&#10;엑셀에서 ID·유형·제시문 세 칸을 복사해 붙여넣어도 돼요." style="min-height:110px"></textarea>
+        <textarea class="in log" id="paste" placeholder="한 줄에 하나: Q01 | 스냅샷 | 입력 프롬프트&#10;여러 줄 입력 프롬프트는 다음 줄에 이어서 쓰면 돼요.&#10;엑셀에서 ID·유형·입력 프롬프트 세 칸을 복사해 붙여넣어도 돼요." style="min-height:110px"></textarea>
         <div class="row"><button class="btn" id="pasteGo">붙여넣은 내용으로 대기열 만들기</button></div></div>
       </div>`);
     ov.firstElementChild.style.maxWidth = "720px";
@@ -113,21 +113,26 @@
 
   function edit(set, p) {
     const isNew = !p; const all = A.q.prompts(set.id);
-    p = p ? { ...p } : { id: A.uid(), setId: set.id, order: all.length, qid: "Q" + String(all.length + 1).padStart(2, "0"), type: "snapshot", character: set.characters?.[0] || "", body: "", checkPoint: "", criteria: "", guard: false, checks: [], hidden: null };
+    /* ID는 쓰지 않고 자동으로 붙는다: 지금 대기열에서 가장 큰 번호 다음 */
+    const nextNo = all.reduce((m, x) => Math.max(m, parseInt(String(x.qid).replace(/\D/g, ""), 10) || 0), all.length) + 1;
+    const g = A.q.ip(A.q.ipKey(set)), picked = set.characters || [];
+    const pool = [...new Set([...(g ? A.views.sets.ipChars(g) : []), ...picked])];
+    p = p ? { ...p } : { id: A.uid(), setId: set.id, order: all.reduce((m, x) => Math.max(m, x.order ?? 0), -1) + 1, qid: "Q" + String(nextNo).padStart(2, "0"), type: "snapshot", character: set.characters?.[0] || "", body: "", checkPoint: "", criteria: "", guard: false, checks: [], hidden: null };
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>${isNew ? "1개 개별 추가" : "프롬프트 수정 · " + esc(p.qid)}</h2><button class="btn" data-close>닫기</button></div>
       <div class="form" style="margin-top:14px">
-        <div class="f"><label>ID</label><input class="in" id="eq" value="${esc(p.qid)}"></div>
-        <div class="f"><label>유형</label><div class="seg" id="et"><button data-t="profile" class="${p.type === "profile" ? "on" : ""}">프로필</button><button data-t="snapshot" class="${p.type === "snapshot" ? "on" : ""}">스냅샷</button></div></div>
-        <div class="f"><label>캐릭터</label><input class="in" id="ec" value="${esc(p.character)}"></div><div></div>
-        <div class="f full"><label>제시문<i>*</i></label><textarea class="in" id="eb" style="min-height:150px">${esc(p.body)}</textarea></div>
+        <div class="f full"><label>유형</label><div class="seg" id="et"><button data-t="profile" class="${p.type === "profile" ? "on" : ""}">Cover</button><button data-t="snapshot" class="${p.type === "snapshot" ? "on" : ""}">Snapshot</button></div></div>
+        <div class="f full"><label>등장인물</label><div class="castro"><div class="row names">${pool.length ? pool.map(n => `<button class="chip pick${picked.includes(n) ? " on" : ""}" aria-pressed="${picked.includes(n)}" disabled>${esc(n)}</button>`).join("") : `<span class="hint">이 IP에 등록된 캐릭터가 없어요.</span>`}</div><button class="btn icon" id="ecast" title="등장인물 수정" aria-label="등장인물 수정">${A.views.promptGen.ICON_EDIT}</button></div></div>
+        <div class="f full"><label>입력 프롬프트<i>*</i></label><textarea class="in" id="eb" style="min-height:150px">${esc(p.body)}</textarea></div>
         <div class="f"><label>확인할 지점</label><textarea class="in" id="ek">${esc(p.checkPoint)}</textarea></div>
         <div class="f"><label>판별 기준</label><textarea class="in" id="er">${esc(p.criteria)}</textarea></div>
         <div class="f full row">${isNew ? "" : `<button class="btn danger" id="edel">삭제</button>`}<span style="flex:1"></span><button class="btn pri" id="esave">저장</button></div>
       </div>`, { wide: true });
     A.$$("#et button", ov).forEach(b => b.onclick = () => { p.type = b.dataset.t; A.$$("#et button", ov).forEach(x => x.classList.toggle("on", x === b)); });
+    /* 등장인물은 세트에서 정한다: 일괄 제작의 '등장인물 수정'과 같은 선택 창으로 보낸다 */
+    A.$("#ecast", ov).onclick = () => { ov.remove(); A.views.promptGen.askCastEdit(set, g, `/sets/${set.id}/prompts`); };
     A.$("#esave", ov).onclick = async () => {
-      p.qid = A.$("#eq", ov).value.trim(); p.character = A.$("#ec", ov).value.trim(); p.body = A.$("#eb", ov).value; p.checkPoint = A.$("#ek", ov).value; p.criteria = A.$("#er", ov).value;
-      if (!p.qid || !p.body.trim()) { A.toast("ID와 제시문을 넣어 주세요"); return; }
+      p.body = A.$("#eb", ov).value; p.checkPoint = A.$("#ek", ov).value; p.criteria = A.$("#er", ov).value;
+      if (!p.body.trim()) { A.toast("입력 프롬프트를 넣어 주세요"); return; }
       await A.db.put("prompts", p); ov.remove(); A.toast("저장됨"); A.render();
     };
     const d = A.$("#edel", ov); if (d) d.onclick = async () => {

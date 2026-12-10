@@ -68,13 +68,13 @@
     A.$("#qYes", ov).onclick = () => { ov.remove(); if (g) A.views.sets.ipModal(g, genPath(set)); };
   }
   /* 등장인물 수정: 이 세트의 조합을 바꾸거나(세트 수정), 다른 조합으로 새 세트를 만든다 */
-  function askCastEdit(set, g) {
+  function askCastEdit(set, g, back = genPath(set)) {
     const ov = A.modal(`<div class="row" style="justify-content:space-between"><h2>등장인물 수정</h2><button class="btn" data-close>닫기</button></div>
       <p class="sub">어떻게 수정할지 골라 주세요.</p>
       <div class="choose"><button id="cThis"><b>이 세트의 캐릭터 조합 수정</b><span>세트 수정 창에서 이 세트의 캐릭터를 다시 골라요.</span></button>
         <button id="cNew"><b>새 세트 생성</b><span>다른 캐릭터 조합으로 새 세트를 만들어요.</span></button></div>`);
     ov.firstElementChild.style.maxWidth = "600px";
-    A.$("#cThis", ov).onclick = () => { ov.remove(); if (g) A.views.sets.setModal(set, g, () => A.go(genPath(set))); };
+    A.$("#cThis", ov).onclick = () => { ov.remove(); if (g) A.views.sets.setModal(set, g, () => A.go(back)); };
     A.$("#cNew", ov).onclick = () => { ov.remove(); A.views.sets.startNew(A.q.ipKey(set)); };
   }
 
@@ -100,5 +100,5 @@
     return list.length;
   }
 
-  A.views.promptGen = { render };
+  A.views.promptGen = { render, askCastEdit, ICON_EDIT };
 })(window.App);
