@@ -14,6 +14,7 @@
     A.V().innerHTML = A.setHead(set, "prompts") + `
     ${src ? `<div class="banner"><b>${esc(src.formatName || "")}</b>${src.fileName ? ` · ${esc(src.fileName)}` : ""} · 프롬프트 ${prompts.length}개 (프로필 ${prof} · 스냅샷 ${prompts.length - prof}) × 반복 ${set.repeat || 1}
       ${prompts.some(p => p.hidden) ? ` · <span title="축·레벨 등 테스트 정보. 블라인드를 지키려고 채점 화면에는 보여주지 않아요.">숨김 정보 있음 🔒</span>` : ""}${prompts.some(p => p.guard) ? ` · 가드 행 ${prompts.filter(p => p.guard).length}개` : ""}</div>` : ""}
+    <div class="row" style="margin-bottom:14px"><button class="btn pri" id="mkP">+ 이미지 생성 프롬프트 만들기</button></div>
     <div class="bar"><b>프롬프트 대기열 ${prompts.length}개</b><span style="flex:1"></span><button class="btn icon" id="xls" title="엑셀 올리기" aria-label="엑셀 올리기">${ICON_XLS}</button>${prompts.length ? `<button class="btn pri" id="next">다음: 이미지 생성 →</button>` : ""}</div>
     <table class="tb ptb" style="margin-bottom:10px"><thead><tr><th style="width:64px">ID</th>${multiChar ? "<th style='width:90px'>캐릭터</th>" : ""}<th style="width:72px">유형</th><th>제시문</th><th style="width:${ox.length ? 20 : 28}%">확인할 지점</th>${ox.map(c => `<th class="oxh" title="${esc(c.text)}"><span>${esc(c.text)}</span><button class="oxdel" data-oxdel="${c.id}" title="열 삭제" aria-label="열 삭제">×</button></th>`).join("")}<th class="oxadd"><button id="addCol" title="O/X 열 추가" aria-label="O/X 열 추가">+</button></th></tr></thead>
       <tbody>${prompts.length ? prompts.map(p => `<tr data-id="${p.id}" class="clickable"><td><b>${esc(p.qid)}</b></td>${multiChar ? `<td>${esc(p.character)}</td>` : ""}<td><span class="chip${p.type === "profile" ? " g" : ""}">${A.typeName(p.type)}</span></td>
@@ -23,7 +24,7 @@
     A.bindSetHead(set);
 
     A.$("#xls").onclick = () => xlsModal(set, prompts);
-    A.$("#addQ").onclick = () => addChooser(set);
+    A.$("#addQ").onclick = A.$("#mkP").onclick = () => addChooser(set);
     const nx = A.$("#next"); if (nx) nx.onclick = () => A.go(`/sets/${set.id}/generate`);
     A.$$("tr[data-id]").forEach(tr => tr.onclick = () => edit(set, A.S.prompts[tr.dataset.id]));
     /* O/X 열: 칸을 누르면 – → O → X → – 로 바뀐다. 행 수정 창은 열지 않는다 */
