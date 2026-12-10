@@ -385,3 +385,8 @@ tr.more{display:none}tr.more.show{display:table-row}
 .ipform .seg{align-self:flex-start}
 .modal:has(.ipform) .sub{margin-bottom:12px}
 @media (max-width:760px){.ipform .f.c2,.ipform .f.c3{grid-column:span 6}}
+/* 세트 카드: 결과보기 · 테스트하기 (같은 크기·같은 위계) */
+.card.setc{cursor:default}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.cbtns .btn{justify-content:center;height:44px;padding:0 6px;font-size:15px;font-weight:700;border-color:var(--accent);color:var(--accent-text);white-space:nowrap}
+.cbtns .btn:hover{background:var(--accent);color:var(--accent-ink)}

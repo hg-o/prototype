@@ -135,15 +135,18 @@
       <div class="seg" id="flt">${[["all", "전체"], ["prep", "준비"], ["gen", "생성 중"], ["review", "채점 중"], ["done", "완료"]].map(([k, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
     ${shown.length ? `<div class="grid">${shown.map(s => {
       const c = cardStats(s); const st = c.r?.status || "ready"; const prog = c.imgs.length ? c.scored / c.imgs.length : 0;
-      return `<button class="card" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span><span class="cacts"><span class="ipedit" role="button" tabindex="0" data-edit-set="${s.id}" title="세트 수정" aria-label="세트 수정"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span><span class="ipedit del" role="button" tabindex="0" data-del-set="${s.id}" title="세트 삭제" aria-label="세트 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
+      return `<div class="card setc" data-id="${s.id}"><div class="im">${c.thumb ? `<img src="${A.img.of(c.thumb)}" alt="">` : `<div class="noimg">이미지 없음</div>`}<span class="badge">${esc(A.ROUND_STATUS[st] || st)}</span><span class="cacts"><span class="ipedit" role="button" tabindex="0" data-edit-set="${s.id}" title="세트 수정" aria-label="세트 수정"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.940l-3.75-3.75L3 17.25zM20.71 7.040a1 1 0 000-1.41l-2.340-2.340a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span><span class="ipedit del" role="button" tabindex="0" data-del-set="${s.id}" title="세트 삭제" aria-label="세트 삭제"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span></span></div>
         <div class="meta"><span class="nm">${esc(A.setCast(s))}</span>
         <span class="row">${s.evalType ? `<span class="chip g">${esc(s.evalType)}</span>` : ""}${s.code ? `<span class="chip">${esc(s.code)}</span>` : ""}<span class="chip">${esc(A.S.templates[s.templateId]?.name || "–")}</span>${c.r?.no > 1 ? `<span class="chip g">${c.r.no}차</span>` : ""}</span>
         <span class="when"><span>문항 ${c.prompts} × ${s.repeat || 1}</span><span>채점 ${c.scored}/${c.imgs.length}</span></span>
         <div class="prog"><span style="width:${Math.round(prog * 100)}%"></span></div>
-        <span class="when"><span>화풍 정제 평균</span><b style="color:var(--text)">${A.round1(c.style)}</b></span></div></button>`;
+        <span class="when"><span>화풍 정제 평균</span><b style="color:var(--text)">${A.round1(c.style)}</b></span>
+        <div class="cbtns"><button class="btn" data-result="${s.id}">결과보기</button><button class="btn" data-test="${s.id}">테스트하기</button></div></div></div>`;
     }).join("")}</div>`
         : `<div class="empty"><b>${sets.length ? "이 상태의 세트가 없어요" : "이 IP에는 아직 세트가 없어요"}</b>새 세트를 만들어 시작해 보세요.</div>`}`;
-    A.$$(".card").forEach(c => c.onclick = () => A.go(`/sets/${c.dataset.id}/${defaultStep(A.S.sets[c.dataset.id])}`));
+    /* 세트 카드는 통째로 누르지 않고 두 버튼으로 들어간다: 결과보기(아직 빈 화면) · 테스트하기(프롬프트~보고서 작업 화면) */
+    A.$$("[data-test]").forEach(b => b.onclick = () => A.go(`/sets/${b.dataset.test}/${defaultStep(A.S.sets[b.dataset.test])}`));
+    A.$$("[data-result]").forEach(b => b.onclick = () => A.go(`/sets/${b.dataset.result}/result`));
     A.$$("#flt button").forEach(b => b.onclick = () => { filter = b.dataset.f; ip(name); });
     cardAct("[data-edit-set]", b => setModal(A.S.sets[b.dataset.editSet], g, () => ip(name)));
     cardAct("[data-del-set]", async b => {
@@ -235,6 +238,15 @@
       draft = null; A.toast("세트를 만들었어요"); A.go(`/sets/${set.id}/prompts`);
     };
   }
+
+  /* 결과보기: 아직 내용 없음 */
+  A.views.result = {
+    render(set) {
+      A.V().innerHTML = `<div class="phead"><div><h2>${esc(A.setTitle(set))}</h2></div><span style="flex:1"></span><button class="btn" id="rback">‹ 세트 목록</button></div>
+        <h1>결과보기</h1><div class="empty"><b>아직 내용이 없어요</b></div>`;
+      A.$("#rback").onclick = () => A.go(A.ipPath(A.q.ipKey(set)));
+    },
+  };
 
   A.views.sets = { home, ip, create, loadSample, draftIp: () => draft ? draft.ip : null };
 })(window.App);
